@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Park City 导引图" />
+  <meta name="theme-color" content="#F4F8FB" />
+  <title>Park City 滑雪导引图 · 手机友好版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #F4F8FB;
+      color: #0F172A;
+    }
+
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Interactive SVG */
+    .map-element {
+      transition: opacity 0.25s ease, filter 0.25s ease;
+      cursor: pointer;
+    }
+    .map-dimmed { opacity: 0.13 !important; pointer-events: none; }
+    .map-hidden { display: none !important; }
+
+    /* Closed / Grey-out */
+    .is-closed .main-stroke {
+      stroke: #94A3B8 !important;
+      opacity: 0.44;
+      filter: grayscale(1);
+    }
+    .is-closed .path-label-text {
+      fill: #94A3B8 !important;
+      font-weight: 600;
+    }
+    .hide-closed-mode .is-closed { display: none !important; }
+
+    /* Smooth SVG viewport camera animation when jumping to zones/routes */
+    .viewport-smooth {
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Directional Flow Animations */
+    @keyframes flowForward {
+      from { stroke-dashoffset: 36; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes flowReverse {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 36; }
+    }
+    .route-flow-forward {
+      stroke-dasharray: 10 8 !important;
+      animation: flowForward 0.85s linear infinite;
+    }
+    .route-flow-reverse {
+      stroke-dasharray: 10 8 !important;
+      animation: flowReverse 0.85s linear infinite;
+    }
+    .route-glow {
+      filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.85));
+    }
+
+    /* Curved Path Labels */
+    .path-label-text {
+      font-size: 12px;
+      font-weight: 700;
+      paint-order: stroke;
+      stroke: #F4F8FB;
+      stroke-width: 5px;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      user-select: none;
+      pointer-events: none;
+    }
+    .path-label-lift { font-size: 11.5px; font-weight: 700; }
+    .path-label-transfer { font-size: 12.5px; font-weight: 800; }
+
+    /* Hub Badges */
+    .hub-pill-bg {
+      fill: #FFFFFF;
+      fill-opacity: 0.96;
+      stroke: #CBD5E1;
+      stroke-width: 1.3;
+      rx: 9; ry: 9;
+    }
+    .hub-pill-title { font-size: 12px; font-weight: 800; fill: #0F172A; user-select: none; pointer-events: none; }
+    .hub-pill-sub { font-size: 10.5px; font-weight: 600; fill: #64748B; user-select: none; pointer-events: none; }
+
+    /* Bottom Sheet / Side Drawer */
+    .drawer-panel {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .drawer-closed {
+      transform: translateY(110%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    @media (min-width: 768px) {
+      .drawer-closed { transform: translateX(110%); }
+    }
+  </style>
+</head>
+<body class="flex flex-col h-[100dvh] w-screen bg-[#F4F8FB] select-none overflow-hidden">
+
+  <!-- Compact Top Header (Single compact row on mobile, full bar on desktop) -->
+  <header class="z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-3 py-2 shrink-0">
+    <div class="max-w-[1600px] mx-auto flex flex-col gap-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Brand + Compact Snow Summary -->
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-extrabold text-xs shrink-0">PC</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-sm font-extrabold text-slate-900 truncate">Park City 雪道导引图</h1>
+              <span class="hidden sm:inline px-1.5 py-0.5 rounded bg-slate-100 text-[11px] font-bold text-slate-600">左: 老城区 · 右: Canyons</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium truncate">
+              <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+              <span id="liveSummaryText" class="truncate">积雪 33" · 7天 +16" · 全山 90/350</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Quick Filter Toggle + Desktop Layer Pills -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="mobileFilterBtn" class="md:hidden px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 active:bg-slate-200">
+            🎛️ 筛选
+          </button>
+          <button id="desktopStatusBtn" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-xs font-bold text-amber-800 hover:bg-amber-100">
+            ❄️ 雪道开关 / 导入 JSON
+          </button>
+        </div>
+      </div>
+
+      <!-- Zone Quick-Jump Strip (Super handy on mobile to zoom straight into one side!) -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <span class="text-[11px] font-bold text-slate-400 shrink-0">视角:</span>
+          <button data-zone="all" class="zone-btn active shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-900 text-white">全景</button>
+          <button data-zone="mv" class="zone-btn shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">← 老城区</button>
+          <button data-zone="crossover" class="zone-btn shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">🚠 翻山走廊</button>
+          <button data-zone="canyons" class="zone-btn shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200">Canyons →</button>
+        </div>
+
+        <!-- Desktop Layer Pills -->
+        <div class="hidden md:flex items-center gap-1.5 shrink-0">
+          <button data-layer="green" class="layer-btn active flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold border bg-emerald-50 border-emerald-500 text-emerald-800">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>绿道
+          </button>
+          <button data-layer="gentleBlue" class="layer-btn active flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold border bg-sky-50 border-sky-500 text-sky-800">
+            <span class="w-2 h-2 rounded-full bg-sky-600"></span>平缓宽蓝
+          </button>
+          <button data-layer="steeperBlue" class="layer-btn active flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold border bg-indigo-50 border-indigo-500 text-indigo-800">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>进阶宽蓝
+          </button>
+          <button data-layer="lift" class="layer-btn active flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold border bg-slate-100 border-slate-500 text-slate-800">
+            缆车
+          </button>
+          <button data-layer="transfer" class="layer-btn active flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold border bg-amber-50 border-amber-500 text-amber-800">
+            穿梭
+          </button>
+          <button id="toggleClosedBtnDesktop" class="toggle-closed-btn px-2 py-1 rounded-full text-xs font-bold border bg-slate-50 border-slate-300 text-slate-600">
+            未开放: 灰显
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Route Chips (Mobile uses the dedicated bottom Routes tab!) -->
+      <div class="hidden md:flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <span class="text-[11px] font-bold text-slate-400 shrink-0 mr-1">一键路线:</span>
+        <button data-route="warmup" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">✨ Canyons 热身</button>
+        <button data-route="tombstone" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">⛷️ 去 Tombstone 刷长蓝</button>
+        <button data-route="busTransfer" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">🚌 地面公交穿梭 (推荐)</button>
+        <button data-route="skiToMV" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">🚠 翻山: Canyons(右) → 老城区(左)</button>
+        <button data-route="skiToCanyons" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">🎿 翻山: 老城区(左) → Canyons(右)</button>
+        <button id="clearRouteBtnDesktop" class="clear-route-btn hidden shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-700 border border-rose-300">✕ 退出路线</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Filter Popover Bar (Collapsible) -->
+  <div id="mobileFilterBar" class="hidden md:hidden z-30 bg-white border-b border-slate-200 px-3 py-2 shadow-sm">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <button data-layer="green" class="layer-btn active flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold border bg-emerald-50 border-emerald-500 text-emerald-800"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>绿道</button>
+      <button data-layer="gentleBlue" class="layer-btn active flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold border bg-sky-50 border-sky-500 text-sky-800"><span class="w-2 h-2 rounded-full bg-sky-600"></span>平缓宽蓝</button>
+      <button data-layer="steeperBlue" class="layer-btn active flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold border bg-indigo-50 border-indigo-500 text-indigo-800"><span class="w-2 h-2 rounded-full bg-indigo-600"></span>进阶宽蓝</button>
+      <button data-layer="lift" class="layer-btn active flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold border bg-slate-100 border-slate-500 text-slate-800">缆车</button>
+      <button data-layer="transfer" class="layer-btn active flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold border bg-amber-50 border-amber-500 text-amber-800">两侧穿梭</button>
+      <button id="toggleClosedBtnMobile" class="toggle-closed-btn px-2.5 py-1.5 rounded-full text-xs font-bold border bg-slate-50 border-slate-300 text-slate-600">未开放: 灰显</button>
+    </div>
+  </div>
+
+  <!-- Main Content Area (3 Tabs on Mobile: Map / Routes / Status; Full Map on Desktop) -->
+  <div class="relative flex-1 min-h-0 w-full overflow-hidden">
+
+    <!-- TAB 1: INTERACTIVE MAP -->
+    <main id="tab-map" class="relative w-full h-full overflow-hidden touch-none cursor-grab active:cursor-grabbing">
+      <!-- Active Route Mobile Banner -->
+      <div id="activeRouteBanner" class="hidden absolute top-2.5 left-2.5 right-2.5 md:hidden z-20 bg-slate-900/95 text-white px-3 py-2 rounded-xl shadow-lg flex items-center justify-between gap-2">
+        <button id="reopenRouteSheetBtn" class="flex-1 text-left min-w-0">
+          <div class="text-[10px] font-bold text-amber-400">正在导航 · 点击查看步骤</div>
+          <div id="activeRouteBannerTitle" class="text-xs font-extrabold truncate"></div>
+        </button>
+        <button class="clear-route-btn px-2.5 py-1 rounded-lg bg-rose-500 text-white text-xs font-bold shrink-0">退出</button>
+      </div>
+
+      <svg id="trailSvg" class="w-full h-full block" viewBox="0 0 1500 920" preserveAspectRatio="xMidYMid meet">
+        <defs id="svgDefs">
+          <marker id="arrow-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A" /></marker>
+          <marker id="arrow-gentle" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0284C7" /></marker>
+          <marker id="arrow-steeper" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5" /></marker>
+          <marker id="arrow-lift" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" /></marker>
+          <marker id="arrow-transfer" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706" /></marker>
+          <marker id="arrow-quicksilver" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9488" /></marker>
+          <marker id="arrow-closed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8" /></marker>
+        </defs>
+
+        <g id="viewport">
+          <g id="bg-terrain" pointer-events="none">
+            <rect x="20" y="20" width="605" height="875" rx="24" fill="#EEF5F9" fill-opacity="0.72" stroke="#DDE8F2" stroke-width="1.5" />
+            <rect x="638" y="100" width="206" height="685" rx="20" fill="#FEF9EE" fill-opacity="0.65" stroke="#FDE68A" stroke-dasharray="6 6" stroke-width="1.5" />
+            <rect x="857" y="20" width="623" height="875" rx="24" fill="#EDF4FA" fill-opacity="0.72" stroke="#DDE8F2" stroke-width="1.5" />
+
+            <path d="M 30 310 L 160 140 L 320 175 L 480 120 L 615 280 L 615 380 L 30 380 Z" fill="#E2EDF7" fill-opacity="0.55" />
+            <path d="M 868 320 L 970 165 L 1110 215 L 1220 115 L 1370 170 L 1470 290 L 1470 380 L 868 380 Z" fill="#E2EDF7" fill-opacity="0.55" />
+
+            <path d="M 35 435 Q 230 385 415 425 T 615 415" fill="none" stroke="#CBD5E1" stroke-width="1" stroke-opacity="0.6" />
+            <path d="M 35 585 Q 245 540 440 585 T 615 565" fill="none" stroke="#CBD5E1" stroke-width="1" stroke-opacity="0.5" />
+            <path d="M 870 440 Q 1060 390 1250 430 T 1470 420" fill="none" stroke="#CBD5E1" stroke-width="1" stroke-opacity="0.6" />
+            <path d="M 870 585 Q 1080 535 1270 575 T 1470 555" fill="none" stroke="#CBD5E1" stroke-width="1" stroke-opacity="0.5" />
+
+            <text x="38" y="128" font-size="11.5" font-weight="700" fill="#94A3B8">▲ 山顶 PEAKS</text>
+            <text x="38" y="458" font-size="11.5" font-weight="700" fill="#94A3B8">◆ 半山 MID-MTN</text>
+            <text x="38" y="758" font-size="11.5" font-weight="700" fill="#94A3B8">▼ 山脚 BASE</text>
+
+            <text x="322" y="54" text-anchor="middle" font-size="17" font-weight="800" fill="#0F172A">← MOUNTAIN VILLAGE 侧（Park City 老城区）</text>
+            <text x="322" y="75" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B">山脚新手友好 · 3.5 英里长绿道 Home Run 与密集练习蓝道</text>
+
+            <text x="1168" y="54" text-anchor="middle" font-size="17" font-weight="800" fill="#0F172A">CANYONS VILLAGE 侧（住处直达） →</text>
+            <text x="1168" y="75" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B">半山腰集中绿道与宽蓝 · 无绿道滑回山脚（需坐缆车下山）</text>
+
+            <text x="741" y="126" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">双向翻山走廊</text>
+            <text x="741" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#0F766E">必须坐 Quicksilver 缆车</text>
+            <rect x="646" y="154" width="190" height="72" rx="10" fill="#FFFFFF" fill-opacity="0.92" stroke="#FCD34D" stroke-width="1.2" />
+            <text x="741" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#0F766E">左→右: 老城区去 Canyons</text>
+            <text x="741" y="188" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">直接坐缆车 → 出站直滑</text>
+            <text x="741" y="205" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">右→左: Canyons 去老城区</text>
+            <text x="741" y="220" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">先坐 Timberline+Iron Mtn</text>
+          </g>
+
+          <g id="layer-trails"></g>
+          <g id="layer-lifts"></g>
+          <g id="layer-transfers"></g>
+          <g id="layer-hubs"></g>
+          <g id="layer-route-badges"></g>
+        </g>
+      </svg>
+
+      <!-- Touch-friendly Zoom Controls (44x44px targets) -->
+      <div class="absolute bottom-3 left-3 z-20 flex flex-col gap-1.5 bg-white/95 backdrop-blur-md p-1.5 rounded-2xl border border-slate-200 shadow-md">
+        <button id="zoomInBtn" class="w-11 h-11 rounded-xl flex items-center justify-center text-slate-800 active:bg-slate-200 hover:bg-slate-100 font-bold text-xl" title="放大">+</button>
+        <button id="zoomOutBtn" class="w-11 h-11 rounded-xl flex items-center justify-center text-slate-800 active:bg-slate-200 hover:bg-slate-100 font-bold text-xl" title="缩小">−</button>
+        <button id="resetViewBtn" class="w-11 h-10 rounded-xl flex items-center justify-center text-slate-600 active:bg-slate-200 hover:bg-slate-100 text-xs font-bold border-t border-slate-100 pt-1" title="全景">全景</button>
+      </div>
+
+      <!-- Compact Legend (Desktop only, keeps mobile canvas clean) -->
+      <div class="hidden md:block absolute top-3 left-3 z-20 bg-white/92 backdrop-blur-md px-3 py-2 rounded-xl border border-slate-200/90 shadow-sm text-xs text-slate-700">
+        <div class="flex items-center gap-3 font-semibold">
+          <span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-sky-600 inline-block"></span>实线 = 滑雪道</span>
+          <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed border-slate-600 inline-block"></span>虚线 = 缆车</span>
+          <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-dotted border-amber-600 inline-block"></span>点线 = 公交</span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded bg-slate-400 opacity-60 inline-block"></span>灰色 = 未开放</span>
+        </div>
+      </div>
+
+      <!-- Detail / Guided Route Bottom Sheet (Mobile) / Right Drawer (Desktop) -->
+      <aside id="detailDrawer" class="drawer-panel drawer-closed fixed md:absolute bottom-[60px] md:bottom-4 left-0 md:left-auto right-0 md:right-4 z-40 w-full md:w-[375px] max-h-[60dvh] md:max-h-[calc(100%-2rem)] bg-white/98 backdrop-blur-lg md:rounded-2xl rounded-t-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+        <div class="md:hidden w-full flex justify-center pt-2 pb-1">
+          <div class="w-10 h-1 rounded-full bg-slate-300"></div>
+        </div>
+        <div class="flex items-start justify-between px-4 pt-2 md:pt-4 pb-2.5 border-b border-slate-100">
+          <div id="drawerHeader" class="pr-2"></div>
+          <button id="closeDrawerBtn" class="w-8 h-8 rounded-full bg-slate-100 active:bg-slate-200 text-slate-600 flex items-center justify-center text-sm font-bold shrink-0">✕</button>
+        </div>
+        <div id="drawerBody" class="px-4 py-3 overflow-y-auto text-sm text-slate-700 space-y-3"></div>
+      </aside>
+    </main>
+
+    <!-- TAB 2 (MOBILE): ROUTES & CROSSOVER CHEATSHEET -->
+    <section id="tab-routes" class="hidden md:hidden w-full h-full overflow-y-auto px-3.5 py-4 space-y-3 bg-[#F4F8FB]">
+      <!-- Crossover Cheatsheet Card -->
+      <div class="bg-gradient-to-br from-amber-50 to-teal-50 border border-amber-200 rounded-2xl p-3.5 space-y-2 shadow-xs">
+        <div class="text-xs font-extrabold text-amber-900">⚡ 一眼看懂：两边怎么翻山？</div>
+        <p class="text-xs text-slate-700 leading-relaxed">
+          两边隔着深谷，<strong>都不能纯滑雪过去，必须坐双向 Quicksilver Gondola</strong>。但两个方向接驳不同：
+        </p>
+        <div class="grid grid-cols-1 gap-2 text-xs">
+          <div class="bg-white/90 rounded-xl p-2.5 border border-teal-200">
+            <div class="font-extrabold text-teal-800">🎿 老城区 (左) → Canyons (右)（最顺）</div>
+            <div class="text-slate-600 mt-0.5">在 Miners Camp 直接坐 Quicksilver → 出站后<strong>直接滑雪到 Tombstone</strong>，不用再坐上山缆车！</div>
+          </div>
+          <div class="bg-white/90 rounded-xl p-2.5 border border-amber-200">
+            <div class="font-extrabold text-amber-800">🚠 Canyons (右) → 老城区 (左)（多两趟缆车）</div>
+            <div class="text-slate-600 mt-0.5">从 Tombstone 必须先坐 <strong>Timberline + Iron Mountain</strong> 上山，滑 Chrome Alley 才能进 Quicksilver 站。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-xs font-extrabold text-slate-500 px-1">点击路线，自动跳转地图并高亮方向：</div>
+      <div id="mobileRouteCards" class="space-y-2.5 pb-6"></div>
+    </section>
+
+    <!-- TAB 3 (MOBILE) / MODAL (DESKTOP): LIVE SNOW & OPEN/CLOSED STATUS MANAGER -->
+    <section id="tab-status" class="hidden md:hidden w-full h-full overflow-y-auto px-3.5 py-4 space-y-3.5 bg-[#F4F8FB]">
+      <div id="mobileStatusContent" class="space-y-3.5 pb-6"></div>
+    </section>
+
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar (Thumb-friendly!) -->
+  <nav class="md:hidden z-40 bg-white/98 backdrop-blur-md border-t border-slate-200 safe-bottom shrink-0">
+    <div class="grid grid-cols-3 h-[60px]">
+      <button data-tab="map" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-slate-900 font-extrabold">
+        <span class="text-lg leading-none">🗺️</span>
+        <span class="text-[11px]">雪道地图</span>
+      </button>
+      <button data-tab="routes" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 font-semibold">
+        <span class="text-lg leading-none">🧭</span>
+        <span class="text-[11px]">翻山 / 路线</span>
+      </button>
+      <button data-tab="status" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 font-semibold">
+        <span class="text-lg leading-none">❄️</span>
+        <span class="text-[11px]">开放状态</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Desktop Status Manager Modal -->
+  <div id="statusModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">雪道 / 缆车开放状态管理</h3>
+          <p class="text-xs text-slate-500 mt-0.5">未开放的雪道与缆车会自动灰显（Grey Out）并标注“(未开放)”</p>
+        </div>
+        <button id="closeStatusModalBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="desktopStatusContent" class="p-4 overflow-y-auto space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    const MAP_DATA = {
+      hubs: [
+        { id: 'hub-mv-base', name: 'Mountain Village Base', cn: 'Park City 老城区基地', x: 280, y: 780, labelOffset: { dx: 0, dy: 28 }, zone: 'Mountain Village 侧 · 山脚', desc: '对新手和蓝道练习极其友好，山脚直接有 First Time 绿道，3.5 英里长绿道 Home Run 直达这里。', tips: '自驾上午 12 点前停车必须提前付费预约 ($29)，强烈建议从 Canyons 坐免费 101 路公交或打车过来。' },
+        { id: 'hub-miners-camp', name: 'Miners Camp', cn: 'Quicksilver 老城区站', x: 545, y: 435, labelOffset: { dx: -18, dy: 28 }, zone: 'Mountain Village 侧 · 半山腰', desc: 'Quicksilver 跨山缆车西侧站就在门口！同时也是 Silverlode 宽蓝道群与 Home Run 3.5 英里长绿道的起点。', tips: '从老城区去 Canyons：到这里直接坐 Quicksilver 跨山最顺；从 Canyons 翻山过来后可在这里吃午饭再刷 Silverlode 或滑 Home Run 回山脚。' },
+        { id: 'hub-quicksilver-east', name: 'Quicksilver Canyons 站', cn: 'Iron Mtn 上方跨山站', x: 742, y: 340, labelOffset: { dx: 0, dy: -28 }, zone: '两侧穿梭走廊 · 山脊', desc: 'Quicksilver Gondola 位于 Canyons 一侧的高处站点。', tips: '关键区别：从老城区坐到这里后，出站可直接滑雪下到 Tombstone；但从 Tombstone 要回到这里，必须先坐 Timberline + Iron Mountain 缆车上山！' },
+        { id: 'hub-iron-mtn-base', name: 'Iron Mountain Base', cn: 'Timberline 接驳点', x: 785, y: 560, labelOffset: { dx: -10, dy: 28 }, zone: '两侧穿梭走廊 · 山谷', desc: 'Timberline 横向缆车的落脚点、Iron Mountain Express 上山缆车起点。', tips: '从 Canyons 翻山去老城区时，在这里换乘 Iron Mountain Express 上山，再滑 Chrome Alley 进 Quicksilver 站。' },
+        { id: 'hub-tombstone-base', name: 'Tombstone Base', cn: 'Tombstone 山谷底', x: 960, y: 590, labelOffset: { dx: 0, dy: 28 }, zone: 'Canyons 侧 · 山谷', desc: 'Tombstone Express、Over and Out 返程缆车以及 Timberline 跨山接驳缆车的交汇山谷底。', tips: '想去老城区：在这里坐 Timberline；想回 Canyons 基地：坐 Over and Out 单向返程缆车。' },
+        { id: 'hub-red-pine', name: 'Red Pine Lodge', cn: 'Canyons 半山腰枢纽', x: 1140, y: 455, labelOffset: { dx: 14, dy: 28 }, zone: 'Canyons 侧 · 半山腰', desc: '新手热身与换乘核心！出门就是 High Meadow 绿道区，旁边连着 Saddleback Express，往左滑 Chicane 去 Tombstone。', tips: '有餐厅和洗手间，非常适合作为全天滑行的集合点。纯新手滑完绿道可在这里坐 Red Pine Gondola 原路下山。' },
+        { id: 'hub-canyons-base', name: 'Canyons Village Base', cn: 'Canyons 主基地', x: 1225, y: 730, labelOffset: { dx: -18, dy: 28 }, zone: 'Canyons 侧 · 主基地', desc: 'Canyons 侧核心出发区，Red Pine Gondola 起点。注意：没有绿道可以滑回这里。', tips: '新手滑完半山腰绿道后，直接坐 Red Pine Gondola 原路下山 (Download) 回到这里。' },
+        { id: 'hub-waldorf', name: 'Waldorf Astoria', cn: '华尔道夫酒店 (住处)', x: 1385, y: 810, labelOffset: { dx: -20, dy: 28 }, zone: 'Canyons 侧 · 山脚', desc: '出门走几步即达 Frostwood Gondola，酒店提供免费 Ski Valet 雪具寄存与烘鞋服务。', tips: '去 Mountain Village 侧可先问前台免费摆渡车，或坐 105/Connect 到 Transit Hub 换免费 101 路公交。' },
+        { id: 'hub-super-condor-base', name: 'Super Condor Base', cn: 'Super Condor 底部', x: 1395, y: 545, labelOffset: { dx: -18, dy: 28 }, zone: 'Canyons 侧 · 外围', desc: '外围长蓝道区起点。需从 Orange Bubble 经 Echo → Eclipse → Flume 滑下去。', tips: '12 月中早雪季常关闭；开放后滑回基地走 Willow Draw 有一小段需拉拖牵绳。' }
+      ],
+
+      lifts: [
+        { id: 'lift-first-time', name: 'First Time Lift', cn: '山脚新手缆车', type: 'lift', path: 'M 245 765 L 125 618', labelDy: -8, zone: 'Mountain Village 侧', desc: 'Mountain Village 基地旁专属新手缆车，下缆车即滑宽阔平缓绿道。', tips: '纯新手第一天找感觉的绝佳去处。' },
+        { id: 'lift-payday', name: 'PayDay Express', cn: '山脚主力高速缆车', type: 'lift', path: 'M 286 756 L 265 360', labelDy: -8, zone: 'Mountain Village 侧', desc: '从 Mountain Village 山脚直达半山腰，主攻 King\'s Crown 和 Payday 两条走刃练习蓝道。', tips: '早雪季已开，反复刷趟效率极高。' },
+        { id: 'lift-king-con', name: 'King Con Express', cn: 'King Con 练习缆车', type: 'lift', path: 'M 385 510 L 355 190', labelDy: -8, zone: 'Mountain Village 侧', desc: 'Park City 侧蓝道练习核心区，周边压雪蓝道密集、坡度友好。', tips: '可连刷 King Con Run 并无缝接绿道 Broadway。' },
+        { id: 'lift-silverlode', name: 'Silverlode Express', cn: 'Silverlode 宽蓝缆车', type: 'lift', path: 'M 548 415 L 575 160', labelDy: -8, zone: 'Mountain Village 侧', desc: '从 Miners Camp 直上山顶，覆盖 4–5 条规整宽阔压雪蓝道，并带 Claimjumper 绿道兜底。', tips: '从 Canyons 坐 Quicksilver 翻山过来后第一时间就能刷这里。' },
+        { id: 'lift-timberline', name: 'Timberline (横向接驳)', cn: 'Tombstone → Iron Mtn 横移缆车', type: 'lift', isTransferCore: true, path: 'M 942 586 L 802 562', labelDy: 15, zone: '两侧穿梭走廊', desc: '从 Tombstone 山谷底横向运送滑雪者前往 Iron Mountain Base 的关键接驳缆车。', tips: '从 Canyons 翻山去老城区必坐！反向从老城区回 Canyons 时不需要坐它，直接滑下来即可。' },
+        { id: 'lift-iron-mountain', name: 'Iron Mountain Express', cn: '上山去 Quicksilver 必坐', type: 'lift', isTransferCore: true, path: 'M 782 542 L 750 250', labelDy: -8, zone: '两侧穿梭走廊', desc: '从 Iron Mountain Base 拉上山顶，下缆车后滑一小段蓝道 Chrome Alley 即可进入 Quicksilver Gondola Canyons 站。', tips: 'Canyons → 老城区方向的最后一段上山缆车。' },
+        { id: 'lift-tombstone', name: 'Tombstone Express', cn: 'Tombstone 缆车', type: 'lift', path: 'M 955 572 L 910 210', labelDy: -8, zone: 'Canyons 侧', desc: '从山谷底拉上山脊，可刷超长风景蓝道 Red Pine Road。', tips: '从 Red Pine Lodge 滑 Chicane 蓝道即可到达起点。' },
+        { id: 'lift-over-and-out', name: 'Over and Out (返程)', cn: '单向返程缆车', type: 'lift', path: 'M 978 600 L 1205 716', labelDy: -8, zone: 'Canyons 侧', desc: '从 Tombstone 山谷底返回 Canyons Village 基地方向的单向返程缆车。', tips: '在 Tombstone 滑完（或从老城区翻山滑下来后）坐它返回 Canyons 基地。' },
+        { id: 'lift-high-meadow', name: 'High Meadow Lift', cn: '绿道专属四人缆车', type: 'lift', path: 'M 1122 442 L 1052 320', labelDy: -8, zone: 'Canyons 侧', desc: '专为 High Meadow Park 新手绿道区服务的独立高速四人缆车。', tips: '速度平缓、新手友好，不会被高手干扰。' },
+        { id: 'lift-saddleback', name: 'Saddleback Express', cn: '宽蓝道主力缆车', type: 'lift', path: 'M 1152 438 L 1192 160', labelDy: -8, zone: 'Canyons 侧', desc: '通往 Canyons 侧最佳练习蓝道 Snow Dancer 和 Kokopelli 的高速缆车，早雪季已开放且常年少排队。', tips: '热身完从 High Meadow 直接无缝切过来刷蓝道。' },
+        { id: 'lift-red-pine', name: 'Red Pine Gondola (可坐下山)', cn: '主箱式缆车 · 支持双向', type: 'lift', isGondola: true, bidirectional: true, path: 'M 1215 712 L 1148 475', labelDy: -8, zone: 'Canyons 侧', desc: 'Canyons 侧主力上山箱式缆车，直达半山腰 Red Pine Lodge 与 High Meadow 绿道区。', tips: '新手重要提示：支持双向乘坐，滑完绿道可以直接坐它下山 (Download)，无需硬滑蓝道下山。' },
+        { id: 'lift-frostwood', name: 'Frostwood Gondola', cn: '华尔道夫专属箱式缆车', type: 'lift', isGondola: true, bidirectional: true, path: 'M 1370 800 L 1245 738', labelDy: -8, zone: 'Canyons 侧', desc: '连接 Waldorf Astoria 与 Canyons Village 基地的箱式缆车，每天上下山必坐。', tips: '滑完直接拎板坐这趟下回酒店交给 Ski Valet。' },
+        { id: 'lift-orange-bubble', name: 'Orange Bubble Express', cn: '橙色泡泡缆车', type: 'lift', path: 'M 1242 716 L 1308 450', labelDy: -8, zone: 'Canyons 侧', desc: '带加热座椅的防风罩缆车。开放时可经 Echo → Eclipse → Flume 滑去 Super Condor 底部。', tips: '12 月中早雪季海拔偏低通常未开，出发前在 Epic App 确认状态。' },
+        { id: 'lift-super-condor', name: 'Super Condor Express', cn: '外围长蓝道缆车', type: 'lift', path: 'M 1395 528 L 1375 205', labelDy: -8, zone: 'Canyons 侧', desc: '通往 Canyons 侧最爽的超长宽平蓝道 Upper & Lower Boa。', tips: '需要 Orange Bubble 与连接道开放后才方便抵达。' }
+      ],
+
+      trails: [
+        { id: 'trail-first-time', name: 'First Time 绿道', cn: '山脚直达新手绿道', type: 'green', path: 'M 122 622 C 98 702, 162 766, 260 780', labelDy: 15, zone: 'Mountain Village 侧 · 山脚', focus: '纯新手入门 / 刹车转弯', lift: 'First Time Lift', desc: '山脚直达新手区，下缆车即滑，坡度极其平缓宽阔。', tips: '比 Canyons 侧更方便新手，不用坐箱式缆车上下山。' },
+        { id: 'trail-kings-crown', name: "King's Crown (走刃蓝道)", cn: '官方推荐练走刃蓝道', type: 'steeperBlue', path: 'M 258 362 C 170 450, 170 598, 268 758', labelDy: -8, zone: 'Mountain Village 侧 · PayDay', focus: '走刃 (Carving) / 均匀进阶坡度', lift: 'PayDay Express', desc: '坡度均匀、压雪极平整，是雪场官方点名推荐用来练习走刃 (Carving) 的绝佳蓝道。', tips: '早上刚压完雪的“面条雪”时段来刷最爽。' },
+        { id: 'trail-payday', name: 'Payday', cn: '宽阔直爽提速蓝道', type: 'steeperBlue', path: 'M 272 365 C 322 475, 326 608, 294 758', labelDy: -8, zone: 'Mountain Village 侧 · PayDay', focus: '提速控速 / 高效反复刷趟', lift: 'PayDay Express', desc: '就在主缆车下方，宽阔直爽、视野好，适合进阶练习者反复刷趟。', tips: '下到底直接无缝上 PayDay Express，单趟循环极快。' },
+        { id: 'trail-assessment', name: 'Assessment & Georgeanna', cn: '高阶巡航蓝道', type: 'steeperBlue', path: 'M 346 192 C 258 232, 198 292, 254 358', labelDy: -8, zone: 'Mountain Village 侧 · 上段', focus: '抠用刃细节 / 地形起伏', lift: 'King Con / 上段缆车', desc: '练顺手后想加长度和变化的首选：Assessment 人少坡稳适合抠细节，Georgeanna 视野极佳。', tips: '出发前查看压雪状态，优先挑已压雪时段滑。' },
+        { id: 'trail-king-con-run', name: 'King Con Run', cn: 'King Con 最缓压雪蓝道', type: 'gentleBlue', path: 'M 362 192 C 428 275, 438 390, 396 505', labelDy: -8, zone: 'Mountain Village 侧 · King Con', focus: '找状态 / 均匀压雪蓝道', lift: 'King Con Express', desc: 'King Con 区域最平缓的一条蓝道，通常都会压雪，滑完后直接接超长绿道 Broadway 滑回缆车口。', tips: '非常适合在 Mountain Village 侧用来热身找脚感。' },
+        { id: 'trail-silverlode-blues', name: 'Silverlode 宽蓝道群', cn: '规整宽阔压雪蓝道 (+绿道兜底)', type: 'gentleBlue', path: 'M 568 162 C 502 238, 492 338, 535 422', labelDy: -8, zone: 'Mountain Village 侧 · Silverlode', focus: '宽阔压雪连刷', lift: 'Silverlode Express', desc: '缆车下来有 4–5 条规整宽阔的压雪蓝道（避开通常不压雪的 Powder Keg 即可）。', tips: '滑累了可随时切去旁边宽敞的进阶绿道 Claimjumper 缓一缓。' },
+        { id: 'trail-home-run', name: 'Home Run (3.5mi 超长绿道)', cn: '3.5 英里超长经典绿道', type: 'green', path: 'M 530 450 C 430 518, 378 652, 298 766', labelDy: -8, zone: 'Mountain Village 侧 · 全山贯通', focus: '超长距离放松巡航 / 顺滑回山脚', lift: 'Silverlode / King Con / PayDay 均可汇入', desc: 'Park City 最著名的 3.5 英里超长绿道，可以从半山腰一路顺滑回 Mountain Village 基地。', tips: '旁边分出多条入门级蓝道，随时可以切进去练，累了再切回 Home Run。' },
+        { id: 'trail-silver-skis', name: 'Lower Silver Skis & Treasure Hollow', cn: 'Home Run 旁入门蓝道分叉', type: 'gentleBlue', path: 'M 476 518 C 538 588, 492 688, 345 750', labelDy: 15, zone: 'Mountain Village 侧 · 中下段', focus: '零压力绿转蓝分叉练习', lift: '从 Home Run 绿道分叉', desc: '从 Home Run 分出来的入门级蓝道，滑完自动重新汇回 Home Run。', tips: 'Lower Silver Skis 最友好；Treasure Hollow 下午易偏硬露冰，建议上午早点滑。' },
+        { id: 'trail-copperhead', name: 'Copperhead', cn: '人少雪好流畅长蓝', type: 'steeperBlue', path: 'M 902 215 C 862 290, 862 390, 895 475', labelDy: -8, zone: 'Canyons 侧 · Iron Mountain', focus: '进阶流畅连弯', lift: 'Iron Mountain / Tombstone 区域', desc: '位于 Tombstone 与 Iron Mountain 之间，人少雪质好，节奏流畅。', tips: '只要缆车开了且当天有压雪，非常值得连刷。' },
+        { id: 'trail-red-pine-road', name: 'Red Pine Road (超长风景缓蓝)', cn: '超长风景缓蓝道', type: 'gentleBlue', path: 'M 912 215 C 986 305, 1002 442, 968 574', labelDy: -8, zone: 'Canyons 侧 · Tombstone', focus: '长距离连弯 / 风景巡航', lift: 'Tombstone Express', desc: '经典长距离风景蓝道，整条道约 80% 接近绿道级平缓坡度，中段展开成极宽的压雪面。', tips: '滑完到底部后，可继续坐 Tombstone 刷，或坐 Over and Out 返回基地。' },
+        { id: 'trail-chicane', name: 'Chicane / Bypass', cn: '去 Tombstone 慢速连接道', type: 'gentleBlue', path: 'M 1125 468 C 1068 504, 1015 544, 972 582', labelDy: -8, zone: 'Canyons 侧 · 连接道', focus: '长距离缓坡滑行', lift: 'Red Pine Lodge 出发', desc: '慢速区 (Slow Zone) 连接蓝道，从 Red Pine Lodge 去往 Tombstone Express 必经之路。', tips: '主道 Chicane 人多时可以切旁边的 Chicane Bypass，人少且同样平缓。' },
+        { id: 'trail-high-meadow', name: 'High Meadow 绿道区', cn: '半山腰独立新手绿道区', type: 'green', path: 'M 1048 324 C 1020 378, 1052 432, 1120 452', labelDy: 15, zone: 'Canyons 侧 · High Meadow', focus: '新手热身 / 犁式换刃 / 控速', lift: 'Red Pine Gondola → High Meadow Lift', desc: 'Canyons 侧专属独立新手绿道区，宽阔平缓且安全。', tips: '⚠️ 没有绿道可以滑回山脚！滑完请回到 Red Pine Lodge 坐 Red Pine Gondola 原路下山 (Download)。' },
+        { id: 'trail-kokopelli', name: 'Kokopelli', cn: '先微陡后汇入绿道', type: 'gentleBlue', path: 'M 1185 165 C 1130 212, 1096 272, 1058 320', labelDy: -8, zone: 'Canyons 侧 · Saddleback', focus: '适应蓝道起步坡度', lift: 'Saddleback Express', desc: '就在 Snow Dancer 旁边，宽阔平缓，后半段直接汇入 High Meadow 绿道区。', tips: '最开头有一小段稍微偏陡的坡，稳稳搓过去后就非常平缓，心理压力很小。' },
+        { id: 'trail-snow-dancer', name: 'Snow Dancer (教科书宽蓝)', cn: '练习蓝道教科书', type: 'gentleBlue', path: 'M 1195 162 C 1262 232, 1262 342, 1160 445', labelDy: -8, zone: 'Canyons 侧 · Saddleback', focus: '绿转蓝过渡 / 平行式 / 控速走刃', lift: 'Saddleback Express', desc: '公认的 Canyons 侧练习蓝道教科书。雪道极宽、坡度平缓且非常均匀，没有吓人的陡坡落差。', tips: 'Saddleback 缆车官方最简单下山路线，强烈推荐在这里反复刷基本功。' },
+        { id: 'trail-eclipse-conn', name: 'Echo → Eclipse → Flume', cn: '去 Super Condor 连接道', type: 'gentleBlue', path: 'M 1310 452 C 1342 484, 1368 510, 1388 538', labelDy: -8, zone: 'Canyons 侧 · 外围连接', focus: '连接 Super Condor 底部', lift: 'Orange Bubble Express', desc: '从 Orange Bubble 下缆车后，走 Echo 汇入 Eclipse 到 Sun Peak，再接 Flume 直达 Super Condor 底部。', tips: '早雪季常关闭，等雪量攒够开放后再去刷。' },
+        { id: 'trail-boa', name: 'Upper & Lower Boa (超长宽蓝)', cn: '超长宽平大回转蓝道', type: 'steeperBlue', path: 'M 1378 205 C 1445 292, 1450 418, 1406 530', labelDy: -8, zone: 'Canyons 侧 · Super Condor', focus: '大回转走刃 / 长距离提速', lift: 'Super Condor Express', desc: '如果 Super Condor 开了，这是 Canyons 侧最爽的超长宽阔蓝道：Upper 适合大回转，Lower 更平缓。', tips: '需从 Orange Bubble 经 Echo → Eclipse → Flume 滑下去，早雪季常未开。' }
+      ],
+
+      transfers: [
+        { id: 'transfer-quicksilver', name: '🚠 Quicksilver Gondola (双向跨山 · 8.5分钟)', cn: '唯一山上跨山箱式缆车 · 双向运行', type: 'transfer', mode: 'gondola', path: 'M 562 428 Q 650 370 728 344', labelDy: -10, zone: '山上跨区穿梭', desc: '连接 Mountain Village 侧 (Miners Camp) 与 Canyons 侧 (Iron Mountain 上方) 的双向跨山箱式缆车，跨越 Thaynes Canyon 与 Pinecone Ridge，单程约 8.5 分钟。', tips: '⚠️ 两边不能纯滑雪跨山，双向都必须坐这趟缆车！且 Canyons 一侧上下站均需蓝道水平。12 月中早雪季不一定开放，请提前确认。' },
+        { id: 'transfer-chrome-alley', name: '⛷️ Chrome Alley (蓝道进站)', cn: 'Iron Mtn 顶 → Quicksilver 上车站', type: 'transfer', mode: 'ski', path: 'M 748 254 C 718 286, 718 316, 736 334', labelDy: -8, zone: '山上跨区穿梭 (右→左)', desc: '坐完 Iron Mountain Express 上山后，滑这一小段蓝道即可到达 Quicksilver Gondola Canyons 侧上车站。', tips: '仅在 Canyons → 老城区方向需要滑这段（反向老城区→Canyons 下 Quicksilver 后直接往下滑去 Tombstone）。' },
+        { id: 'transfer-ski-to-tombstone', name: '⛷️ 出站直滑进 Canyons (蓝道 → Tombstone)', cn: 'Quicksilver 下站 → Tombstone 山谷底', type: 'transfer', mode: 'ski', path: 'M 754 352 C 825 422, 888 496, 948 576', labelDy: -8, zone: '山上跨区穿梭 (左→右)', desc: '从老城区坐 Quicksilver 抵达 Canyons 站后，直接沿 Iron Mountain 蓝道一路往下滑即可到达 Tombstone 山谷底，无需再坐任何上山缆车！', tips: '这就是为什么“老城区 → Canyons”比反方向省事得多！滑到 Tombstone Base 后坐 Over and Out 即可回 Canyons 基地。' },
+        { id: 'transfer-bus', name: '🚌 免费公交 101 路 / 酒店摆渡车（双向 · 约 10 分钟 · 新手推荐）', cn: '地面山谷双向直达', type: 'transfer', mode: 'bus', path: 'M 295 802 C 620 875, 1060 875, 1368 820', labelDy: -10, zone: '地面山谷穿梭', desc: '早雪季或带新手往返 Mountain Village 与 Canyons 最稳妥的方式，车上有雪板架，完全免费、双向对开。', tips: '华尔道夫出发：先问酒店免费摆渡车；或坐 105 路 / Canyons Village Connect 到 Transit Hub 换免费 101 路（⚠️ 别坐 10X 快线，不停雪场基地）。也可直接叫 UberXL ($15–$25)。' }
+      ]
+    };
+
+    const GUIDED_ROUTES = {
+      warmup: {
+        title: '✨ Canyons 热身路线 (绿→缓蓝)',
+        subtitle: '最适合第一天上午找脚感，纯新手也能安全坐缆车下山',
+        focusZone: 'canyons',
+        highlightIds: ['hub-waldorf', 'lift-frostwood', 'hub-canyons-base', 'lift-red-pine', 'hub-red-pine', 'lift-high-meadow', 'trail-high-meadow', 'lift-saddleback', 'trail-snow-dancer'],
+        flowSpecs: [
+          { id: 'lift-frostwood', dir: 'forward' }, { id: 'lift-red-pine', dir: 'forward' },
+          { id: 'lift-high-meadow', dir: 'forward' }, { id: 'trail-high-meadow', dir: 'forward' },
+          { id: 'lift-saddleback', dir: 'forward' }, { id: 'trail-snow-dancer', dir: 'forward' }
+        ],
+        stepBadges: [{ n: 1, x: 1315, y: 770 }, { n: 2, x: 1185, y: 590 }, { n: 3, x: 1052, y: 392 }, { n: 4, x: 1235, y: 285 }],
+        steps: [
+          { mode: '缆车', text: '从 Waldorf Astoria 坐 Frostwood Gondola 上到 Canyons 基地' },
+          { mode: '缆车', text: '换乘 Red Pine Gondola 上到半山腰 Red Pine Lodge' },
+          { mode: '绿道', text: '在旁边 High Meadow Park 刷 2–3 趟绿道热身' },
+          { mode: '缓蓝', text: '状态好就坐 Saddleback Express 刷教科书宽蓝道 Snow Dancer' },
+          { mode: '提示', text: '纯新手滑完绿道切勿硬滑下山，直接回 Red Pine Lodge 坐 Red Pine Gondola 下山 (Download)' }
+        ]
+      },
+      tombstone: {
+        title: '⛷️ 去 Tombstone 刷长蓝道',
+        subtitle: '体验 Canyons 侧最舒畅的超长风景缓蓝道 Red Pine Road',
+        focusZone: 'canyons',
+        highlightIds: ['hub-red-pine', 'trail-chicane', 'hub-tombstone-base', 'lift-tombstone', 'trail-red-pine-road', 'lift-over-and-out', 'hub-canyons-base'],
+        flowSpecs: [
+          { id: 'trail-chicane', dir: 'forward' }, { id: 'lift-tombstone', dir: 'forward' },
+          { id: 'trail-red-pine-road', dir: 'forward' }, { id: 'lift-over-and-out', dir: 'forward' }
+        ],
+        stepBadges: [{ n: 1, x: 1050, y: 518 }, { n: 2, x: 932, y: 385 }, { n: 3, x: 982, y: 385 }, { n: 4, x: 1090, y: 656 }],
+        steps: [
+          { mode: '缓蓝', text: '从 Red Pine Lodge 往左滑慢速连接蓝道 Chicane (人多走 Bypass)' },
+          { mode: '缆车', text: '到达 Tombstone 山谷底后，坐 Tombstone Express 上山脊' },
+          { mode: '缓蓝', text: '刷超长风景蓝道 Red Pine Road（80% 接近绿道坡度，中段极宽）' },
+          { mode: '缆车', text: '结束时在谷底坐单向返程缆车 Over and Out 回到 Canyons 基地' }
+        ]
+      },
+      busTransfer: {
+        title: '🚌 两侧穿梭：地面免费公交 (推荐)',
+        subtitle: '早雪季最稳妥、纯新手友好、双向对开免费（约 10 分钟）',
+        focusZone: 'all',
+        callout: '无论 Quicksilver 跨山缆车是否开放，地面 101 路公交都能山脚直达山脚，零蓝道门槛！',
+        highlightIds: ['hub-waldorf', 'transfer-bus', 'hub-mv-base', 'lift-first-time', 'trail-first-time', 'trail-home-run'],
+        flowSpecs: [{ id: 'transfer-bus', dir: 'reverse' }],
+        stepBadges: [{ n: 1, x: 1385, y: 785 }, { n: 2, x: 830, y: 852 }, { n: 3, x: 280, y: 752 }],
+        steps: [
+          { mode: '摆渡', text: '先问 Waldorf 前台免费摆渡车；或坐 105 路 / Canyons Village Connect 到 Transit Hub' },
+          { mode: '公交', text: '在 Transit Hub 换乘免费 101 路公交（每 20 分钟一班，车上有雪板架）' },
+          { mode: '避坑', text: '⚠️ 不要坐 10X 快线，它不停 Mountain Village 雪场基地' },
+          { mode: '到达', text: '在 Park City Mountain 站下车即达，直接刷 First Time 绿道或坐缆车刷 Home Run' }
+        ]
+      },
+      skiToMV: {
+        title: '🚠 翻山：Canyons (右) → 老城区 (左)',
+        subtitle: '需先坐 Timberline + Iron Mountain 接力上山，再坐 Quicksilver 跨山',
+        focusZone: 'crossover',
+        callout: '⚡ 为什么右边去左边多两步？因为两边隔着深谷不能纯滑雪过去，而 Quicksilver Canyons 站在高处，所以必须先从 Tombstone 坐 Timberline + Iron Mountain 缆车上去！',
+        highlightIds: ['hub-canyons-base', 'lift-red-pine', 'hub-red-pine', 'trail-chicane', 'hub-tombstone-base', 'lift-timberline', 'hub-iron-mtn-base', 'lift-iron-mountain', 'transfer-chrome-alley', 'hub-quicksilver-east', 'transfer-quicksilver', 'hub-miners-camp', 'trail-home-run', 'hub-mv-base'],
+        flowSpecs: [
+          { id: 'lift-red-pine', dir: 'forward' }, { id: 'trail-chicane', dir: 'forward' },
+          { id: 'lift-timberline', dir: 'forward' }, { id: 'lift-iron-mountain', dir: 'forward' },
+          { id: 'transfer-chrome-alley', dir: 'forward' }, { id: 'transfer-quicksilver', dir: 'reverse' },
+          { id: 'trail-home-run', dir: 'forward' }
+        ],
+        stepBadges: [{ n: 1, x: 1185, y: 590 }, { n: 2, x: 1050, y: 520 }, { n: 3, x: 872, y: 574 }, { n: 4, x: 766, y: 398 }, { n: 5, x: 646, y: 384 }, { n: 6, x: 410, y: 608 }],
+        steps: [
+          { mode: '缆车', text: '从 Canyons 基地坐 Red Pine Gondola 上到半山腰 Red Pine Lodge' },
+          { mode: '缓蓝', text: '滑 Chicane 蓝道下到 Tombstone 山谷底' },
+          { mode: '缆车', text: '在谷底坐横向接驳缆车 Timberline 到达 Iron Mountain 底部' },
+          { mode: '缆车', text: '换乘 Iron Mountain Express 上山，下车后滑一小段蓝道 Chrome Alley 进 Quicksilver 站' },
+          { mode: '缆车', text: '坐 Quicksilver Gondola（右→左，约 8.5 分钟）跨山直达 Miners Camp' },
+          { mode: '绿/蓝', text: '出站后可刷 Silverlode 宽蓝道群，或直接走 3.5 英里长绿道 Home Run 一路滑回老城区山脚' }
+        ]
+      },
+      skiToCanyons: {
+        title: '🎿 翻山：老城区 (左) → Canyons (右)',
+        subtitle: '最顺方向！Miners Camp 直接坐 Quicksilver，出站一路滑雪进 Canyons',
+        focusZone: 'crossover',
+        callout: '⚡ 为什么左边回右边更顺？因为 Quicksilver 西站就在 Miners Camp 门口，且东站位于高处——下缆车后直接沿蓝道一路滑进 Tombstone，不需要坐 Timberline 或 Iron Mountain！',
+        highlightIds: ['hub-mv-base', 'lift-payday', 'lift-king-con', 'hub-miners-camp', 'transfer-quicksilver', 'hub-quicksilver-east', 'transfer-ski-to-tombstone', 'hub-tombstone-base', 'lift-over-and-out', 'hub-canyons-base'],
+        flowSpecs: [
+          { id: 'lift-payday', dir: 'forward' }, { id: 'transfer-quicksilver', dir: 'forward' },
+          { id: 'transfer-ski-to-tombstone', dir: 'forward' }, { id: 'lift-over-and-out', dir: 'forward' }
+        ],
+        stepBadges: [{ n: 1, x: 278, y: 552 }, { n: 2, x: 646, y: 384 }, { n: 3, x: 850, y: 458 }, { n: 4, x: 1090, y: 656 }],
+        steps: [
+          { mode: '缆车', text: '从 Mountain Village 坐 PayDay / King Con 等缆车到达 Miners Camp' },
+          { mode: '缆车', text: '在 Miners Camp 门口直接乘坐 Quicksilver Gondola（左→右，注意 15:30 前乘车）跨山' },
+          { mode: '蓝道', text: '下车后直接沿 Iron Mountain 蓝道一路往下滑到 Tombstone 山谷底（无需再坐缆车！）' },
+          { mode: '缆车', text: '在谷底坐单向返程缆车 Over and Out 回到 Canyons Village 基地' },
+          { mode: '兜底', text: '如太晚错过末班 Quicksilver，直接滑回老城区山脚坐免费 101 路公交回酒店即可' }
+        ]
+      }
+    };
+
+    const EARLY_SEASON_PRESET = {
+      'lift-frostwood': 'open', 'lift-red-pine': 'open', 'lift-high-meadow': 'open',
+      'lift-saddleback': 'open', 'lift-tombstone': 'open', 'lift-over-and-out': 'open',
+      'lift-orange-bubble': 'closed', 'lift-super-condor': 'closed',
+      'lift-timberline': 'closed', 'lift-iron-mountain': 'closed',
+      'transfer-quicksilver': 'closed', 'transfer-chrome-alley': 'closed',
+      'transfer-ski-to-tombstone': 'closed', 'transfer-bus': 'open',
+      'lift-first-time': 'open', 'lift-payday': 'open', 'lift-king-con': 'open', 'lift-silverlode': 'open',
+      'trail-high-meadow': 'open', 'trail-snow-dancer': 'open', 'trail-kokopelli': 'open',
+      'trail-chicane': 'open', 'trail-red-pine-road': 'open', 'trail-copperhead': 'closed',
+      'trail-eclipse-conn': 'closed', 'trail-boa': 'closed',
+      'trail-first-time': 'open', 'trail-home-run': 'open', 'trail-silver-skis': 'open',
+      'trail-king-con-run': 'open', 'trail-silverlode-blues': 'open',
+      'trail-kings-crown': 'open', 'trail-payday': 'open', 'trail-assessment': 'closed'
+    };
+
+    const ALL_OPEN_PRESET = Object.fromEntries(Object.keys(EARLY_SEASON_PRESET).map(k => [k, 'open']));
+    const STORAGE_KEY = 'pc_mobile_map_statuses_v1';
+
+    const state = {
+      layers: { green: true, gentleBlue: true, steeperBlue: true, lift: true, transfer: true },
+      activeRoute: null,
+      activeTab: 'map',
+      hideClosed: false,
+      statuses: { ...EARLY_SEASON_PRESET },
+      groomed: {
+        'trail-high-meadow': true, 'trail-snow-dancer': true, 'trail-kokopelli': true,
+        'trail-chicane': true, 'trail-red-pine-road': true, 'trail-first-time': true,
+        'trail-home-run': true, 'trail-king-con-run': true, 'trail-silverlode-blues': true,
+        'trail-kings-crown': true, 'trail-payday': true
+      },
+      sourceLabel: '12月中旬实况',
+      scale: 1, tx: 0, ty: 0
+    };
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) state.statuses = { ...state.statuses, ...JSON.parse(saved) };
+    } catch (_) {}
+
+    function saveStatuses() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.statuses)); } catch (_) {}
+    }
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const itemLookup = new Map();
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    function makeReadableTextPath(d) {
+      const nums = d.match(/-?\d+(\.\d+)?/g)?.map(Number) || [];
+      if (nums.length < 4) return d;
+      const x0 = nums[0], y0 = nums[1], x1 = nums[nums.length - 2], y1 = nums[nums.length - 1];
+      const shouldReverse = (x1 < x0 - 12) || (Math.abs(x1 - x0) <= 12 && y1 < y0);
+      if (!shouldReverse) return d;
+      if (d.includes('C') && nums.length === 8) return `M ${nums[6]} ${nums[7]} C ${nums[4]} ${nums[5]}, ${nums[2]} ${nums[3]}, ${nums[0]} ${nums[1]}`;
+      if (d.includes('Q') && nums.length === 6) return `M ${nums[4]} ${nums[5]} Q ${nums[2]} ${nums[3]} ${nums[0]} ${nums[1]}`;
+      if (d.includes('L') && nums.length === 4) return `M ${nums[2]} ${nums[3]} L ${nums[0]} ${nums[1]}`;
+      return d;
+    }
+
+    function addCurvedLabel(defs, group, id, pathD, text, color, dy = -8, extraClass = '') {
+      const tpId = `tp-${id}`;
+      defs.appendChild(createSvgEl('path', { id: tpId, d: makeReadableTextPath(pathD), fill: 'none' }));
+      const textEl = createSvgEl('text', { dy: String(dy), class: `path-label-text ${extraClass}`, fill: color });
+      const tp = createSvgEl('textPath', { href: `#${tpId}`, startOffset: '50%', 'text-anchor': 'middle', 'data-label-for': id });
+      tp.textContent = text;
+      textEl.appendChild(tp);
+      group.appendChild(textEl);
+    }
+
+    function renderMap() {
+      const defs = document.getElementById('svgDefs');
+      const gTrails = document.getElementById('layer-trails');
+      const gLifts = document.getElementById('layer-lifts');
+      const gTransfers = document.getElementById('layer-transfers');
+      const gHubs = document.getElementById('layer-hubs');
+
+      const colorMap = {
+        green: { stroke: '#16A34A', text: '#15803D', marker: 'url(#arrow-green)' },
+        gentleBlue: { stroke: '#0284C7', text: '#0369A1', marker: 'url(#arrow-gentle)' },
+        steeperBlue: { stroke: '#4F46E5', text: '#4338CA', marker: 'url(#arrow-steeper)' }
+      };
+
+      MAP_DATA.trails.forEach(t => {
+        itemLookup.set(t.id, { ...t, category: 'trail' });
+        const style = colorMap[t.type];
+        const g = createSvgEl('g', { class: 'map-element', 'data-id': t.id, 'data-layer': t.type, 'data-open-marker': style.marker });
+        g.appendChild(createSvgEl('path', { d: t.path, fill: 'none', stroke: 'transparent', 'stroke-width': 26 }));
+        g.appendChild(createSvgEl('path', { d: t.path, fill: 'none', stroke: style.stroke, 'stroke-width': t.type === 'green' ? 6.2 : 5.6, 'stroke-linecap': 'round', 'marker-end': style.marker, class: 'main-stroke' }));
+        addCurvedLabel(defs, g, t.id, t.path, t.name, style.text, t.labelDy ?? -8);
+        g.addEventListener('click', (e) => { e.stopPropagation(); openItemDetail(t.id); });
+        gTrails.appendChild(g);
+      });
+
+      MAP_DATA.lifts.forEach(l => {
+        itemLookup.set(l.id, { ...l, category: 'lift' });
+        const strokeColor = l.isTransferCore ? '#B45309' : (l.isGondola ? '#334155' : '#64748B');
+        const markerEnd = l.isTransferCore ? 'url(#arrow-transfer)' : 'url(#arrow-lift)';
+        const g = createSvgEl('g', { class: 'map-element', 'data-id': l.id, 'data-layer': l.isTransferCore ? 'transfer' : 'lift', 'data-open-marker': markerEnd });
+        g.appendChild(createSvgEl('path', { d: l.path, fill: 'none', stroke: 'transparent', 'stroke-width': 24 }));
+        const attrs = { d: l.path, fill: 'none', stroke: strokeColor, 'stroke-width': l.isGondola || l.isTransferCore ? 4.4 : 3.2, 'stroke-dasharray': l.isGondola ? '9 5' : '6 5', 'stroke-linecap': 'round', 'marker-end': markerEnd, class: 'main-stroke' };
+        if (l.bidirectional) attrs['marker-start'] = markerEnd;
+        g.appendChild(createSvgEl('path', attrs));
+        addCurvedLabel(defs, g, l.id, l.path, (l.isGondola ? '🚠 ' : '🎿 ') + l.name, l.isTransferCore ? '#92400E' : '#334155', l.labelDy ?? -8, 'path-label-lift');
+        g.addEventListener('click', (e) => { e.stopPropagation(); openItemDetail(l.id); });
+        gLifts.appendChild(g);
+      });
+
+      MAP_DATA.transfers.forEach(tr => {
+        itemLookup.set(tr.id, { ...tr, category: 'transfer' });
+        const isBus = tr.mode === 'bus', isGondola = tr.mode === 'gondola';
+        const strokeColor = isBus ? '#D97706' : (isGondola ? '#0D9488' : '#0284C7');
+        const textColor = isBus ? '#B45309' : (isGondola ? '#0F766E' : '#0369A1');
+        const markerEnd = isBus ? 'url(#arrow-transfer)' : (isGondola ? 'url(#arrow-quicksilver)' : 'url(#arrow-gentle)');
+        const g = createSvgEl('g', { class: 'map-element', 'data-id': tr.id, 'data-layer': 'transfer', 'data-open-marker': markerEnd });
+        g.appendChild(createSvgEl('path', { d: tr.path, fill: 'none', stroke: 'transparent', 'stroke-width': 28 }));
+        const attrs = { d: tr.path, fill: 'none', stroke: strokeColor, 'stroke-width': isBus ? 5.5 : 5.2, 'stroke-dasharray': isBus ? '3 7' : (isGondola ? '10 6' : 'none'), 'stroke-linecap': 'round', 'marker-end': markerEnd, class: 'main-stroke' };
+        if (isBus || isGondola) attrs['marker-start'] = markerEnd;
+        g.appendChild(createSvgEl('path', attrs));
+        addCurvedLabel(defs, g, tr.id, tr.path, tr.name, textColor, tr.labelDy ?? -9, 'path-label-transfer');
+        g.addEventListener('click', (e) => { e.stopPropagation(); openItemDetail(tr.id); });
+        gTransfers.appendChild(g);
+      });
+
+      MAP_DATA.hubs.forEach(h => {
+        itemLookup.set(h.id, { ...h, category: 'hub' });
+        const g = createSvgEl('g', { class: 'map-element', 'data-id': h.id, 'data-layer': 'hub', transform: `translate(${h.x}, ${h.y})` });
+        const isX = h.id.includes('quicksilver') || h.id.includes('iron-mtn');
+        g.appendChild(createSvgEl('circle', { r: isX ? 11.5 : 13, fill: isX ? '#0F766E' : '#0F172A', stroke: '#FFFFFF', 'stroke-width': 3.2 }));
+        g.appendChild(createSvgEl('circle', { r: 4.5, fill: isX ? '#99F6E4' : '#38BDF8' }));
+        const dx = h.labelOffset?.dx ?? 0, dy = h.labelOffset?.dy ?? 28;
+        const w = Math.max(h.name.length * 7.6, h.cn.length * 7.2, 108) + 18;
+        const pillG = createSvgEl('g', { transform: `translate(${dx}, ${dy})` });
+        pillG.appendChild(createSvgEl('rect', { x: -w / 2, y: -16, width: w, height: 32, class: 'hub-pill-bg' }));
+        const t1 = createSvgEl('text', { x: 0, y: -2, 'text-anchor': 'middle', class: 'hub-pill-title' }); t1.textContent = h.name;
+        const t2 = createSvgEl('text', { x: 0, y: 11, 'text-anchor': 'middle', class: 'hub-pill-sub' }); t2.textContent = h.cn;
+        pillG.appendChild(t1); pillG.appendChild(t2);
+        g.appendChild(pillG);
+        g.addEventListener('click', (e) => { e.stopPropagation(); openItemDetail(h.id); });
+        gHubs.appendChild(g);
+      });
+    }
+
+    function applyStatuses() {
+      document.querySelectorAll('.map-element').forEach(el => {
+        const id = el.getAttribute('data-id');
+        const item = itemLookup.get(id);
+        if (!item || item.category === 'hub') return;
+        const isClosed = (state.statuses[id] || 'open') === 'closed';
+        el.classList.toggle('is-closed', isClosed);
+        const mainStroke = el.querySelector('.main-stroke');
+        const openMarker = el.getAttribute('data-open-marker');
+        if (mainStroke && openMarker) {
+          mainStroke.setAttribute('marker-end', isClosed ? 'url(#arrow-closed)' : openMarker);
+          if (mainStroke.hasAttribute('marker-start')) mainStroke.setAttribute('marker-start', isClosed ? 'url(#arrow-closed)' : openMarker);
+        }
+        const tp = el.querySelector(`textPath[data-label-for="${id}"]`);
+        if (tp) {
+          const base = item.category === 'lift' ? ((item.isGondola ? '🚠 ' : '🎿 ') + item.name) : item.name;
+          tp.textContent = isClosed ? `${base} (未开放)` : base;
+        }
+      });
+
+      document.getElementById('tab-map').classList.toggle('hide-closed-mode', state.hideClosed);
+      const closedCount = Object.values(state.statuses).filter(v => v === 'closed').length;
+      const total = Object.keys(state.statuses).length;
+      document.getElementById('liveSummaryText').textContent = `积雪 33" · 7天 +16" · 本图开放 ${total - closedCount}/${total} (${state.sourceLabel})`;
+      document.querySelectorAll('.toggle-closed-btn').forEach(b => {
+        b.textContent = state.hideClosed ? '未开放: 已隐藏' : '未开放: 灰显';
+      });
+    }
+
+    function applyVisibility() {
+      const route = state.activeRoute ? GUIDED_ROUTES[state.activeRoute] : null;
+      const flowMap = new Map((route?.flowSpecs || []).map(f => [f.id, f.dir]));
+
+      document.querySelectorAll('.map-element').forEach(el => {
+        const layer = el.getAttribute('data-layer');
+        const id = el.getAttribute('data-id');
+        const mainStroke = el.querySelector('.main-stroke');
+        const layerVisible = layer === 'hub' ? true : !!state.layers[layer];
+        el.classList.toggle('map-hidden', !layerVisible);
+
+        if (route) {
+          el.classList.toggle('map-dimmed', !route.highlightIds.includes(id));
+          if (mainStroke) {
+            const dir = flowMap.get(id);
+            mainStroke.classList.toggle('route-flow-forward', dir === 'forward');
+            mainStroke.classList.toggle('route-flow-reverse', dir === 'reverse');
+            mainStroke.classList.toggle('route-glow', !!dir);
+          }
+        } else {
+          el.classList.remove('map-dimmed');
+          if (mainStroke) mainStroke.classList.remove('route-flow-forward', 'route-flow-reverse', 'route-glow');
+        }
+      });
+
+      const badgeLayer = document.getElementById('layer-route-badges');
+      badgeLayer.innerHTML = '';
+      if (route?.stepBadges) {
+        route.stepBadges.forEach(b => {
+          const g = createSvgEl('g', { transform: `translate(${b.x}, ${b.y})`, 'pointer-events': 'none' });
+          g.appendChild(createSvgEl('circle', { r: 13, fill: '#F59E0B', stroke: '#FFFFFF', 'stroke-width': 2.5 }));
+          const t = createSvgEl('text', { x: 0, y: 4.5, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '800', fill: '#FFFFFF' });
+          t.textContent = String(b.n);
+          g.appendChild(t);
+          badgeLayer.appendChild(g);
+        });
+      }
+
+      const banner = document.getElementById('activeRouteBanner');
+      if (route) {
+        banner.classList.remove('hidden');
+        document.getElementById('activeRouteBannerTitle').textContent = route.title;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    // Zone Camera Presets (makes phone viewing effortless!)
+    const viewport = document.getElementById('viewport');
+    function updateTransform(smooth = false) {
+      viewport.classList.toggle('viewport-smooth', smooth);
+      viewport.setAttribute('transform', `translate(${state.tx}, ${state.ty}) scale(${state.scale})`);
+      if (smooth) setTimeout(() => viewport.classList.remove('viewport-smooth'), 400);
+    }
+
+    function focusZone(zoneKey) {
+      const isMobile = window.innerWidth < 768;
+      const presets = {
+        all: { scale: 1, tx: 0, ty: 0 },
+        mv: isMobile ? { scale: 2.05, tx: -30, ty: -460 } : { scale: 1.55, tx: 20, ty: -230 },
+        crossover: isMobile ? { scale: 2.25, tx: -920, ty: -560 } : { scale: 1.75, tx: -560, ty: -330 },
+        canyons: isMobile ? { scale: 1.95, tx: -1450, ty: -430 } : { scale: 1.55, tx: -840, ty: -230 }
+      };
+      const p = presets[zoneKey] || presets.all;
+      state.scale = p.scale; state.tx = p.tx; state.ty = p.ty;
+      updateTransform(true);
+
+      document.querySelectorAll('.zone-btn').forEach(btn => {
+        const active = btn.getAttribute('data-zone') === zoneKey;
+        btn.classList.toggle('bg-slate-900', active);
+        btn.classList.toggle('text-white', active);
+        if (!active && btn.getAttribute('data-zone') === 'all') {
+          btn.classList.add('bg-slate-100', 'text-slate-700');
+        }
+      });
+    }
+
+    document.querySelectorAll('.zone-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        switchMobileTab('map');
+        focusZone(btn.getAttribute('data-zone'));
+      });
+    });
+
+    // Mobile Tab Switching
+    function switchMobileTab(tab) {
+      state.activeTab = tab;
+      if (window.innerWidth >= 768) return;
+      ['map', 'routes', 'status'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === tab;
+        btn.classList.toggle('text-slate-900', active);
+        btn.classList.toggle('font-extrabold', active);
+        btn.classList.toggle('text-slate-400', !active);
+        btn.classList.toggle('font-semibold', !active);
+      });
+      if (tab === 'status') renderStatusManager('mobileStatusContent');
+    }
+
+    document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchMobileTab(btn.getAttribute('data-tab')));
+    });
+
+    document.getElementById('mobileFilterBtn').addEventListener('click', () => {
+      document.getElementById('mobileFilterBar').classList.toggle('hidden');
+    });
+
+    // Activate Guided Route
+    function activateRoute(routeKey) {
+      if (state.activeRoute === routeKey) { exitRouteMode(); return; }
+      state.activeRoute = routeKey;
+      Object.keys(state.layers).forEach(k => state.layers[k] = true);
+      document.querySelectorAll('.layer-btn').forEach(b => b.classList.remove('opacity-40', 'line-through'));
+
+      document.querySelectorAll('.route-chip').forEach(c => {
+        const active = c.getAttribute('data-route') === routeKey;
+        c.classList.toggle('bg-slate-900', active);
+        c.classList.toggle('text-white', active);
+        c.classList.toggle('bg-slate-50', !active);
+        c.classList.toggle('text-slate-700', !active);
+      });
+      document.getElementById('clearRouteBtnDesktop').classList.remove('hidden');
+
+      switchMobileTab('map');
+      applyVisibility();
+      const route = GUIDED_ROUTES[routeKey];
+      if (route?.focusZone) focusZone(route.focusZone);
+      openRouteDrawer(routeKey);
+    }
+
+    function exitRouteMode() {
+      state.activeRoute = null;
+      document.querySelectorAll('.route-chip').forEach(c => {
+        c.classList.remove('bg-slate-900', 'text-white');
+        c.classList.add('bg-slate-50', 'text-slate-700');
+      });
+      document.getElementById('clearRouteBtnDesktop').classList.add('hidden');
+      applyVisibility();
+      closeDrawer();
+    }
+
+    document.querySelectorAll('.route-chip').forEach(c => c.addEventListener('click', () => activateRoute(c.getAttribute('data-route'))));
+    document.querySelectorAll('.clear-route-btn').forEach(b => b.addEventListener('click', exitRouteMode));
+    document.getElementById('reopenRouteSheetBtn').addEventListener('click', () => { if (state.activeRoute) openRouteDrawer(state.activeRoute); });
+
+    // Render Mobile Route Cards
+    function renderMobileRouteCards() {
+      const container = document.getElementById('mobileRouteCards');
+      container.innerHTML = Object.entries(GUIDED_ROUTES).map(([key, r]) => `
+        <button data-mobile-route="${key}" class="w-full text-left bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs active:scale-[0.99] transition-transform">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-sm font-extrabold text-slate-900">${r.title}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${r.subtitle}</div>
+            </div>
+            <span class="px-2 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold shrink-0">查看地图</span>
+          </div>
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            ${r.steps.slice(0, 4).map((s, i) => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-semibold text-slate-700">${i + 1}. ${s.mode}</span>`).join('')}
+          </div>
+        </button>
+      `).join('');
+
+      container.querySelectorAll('button[data-mobile-route]').forEach(btn => {
+        btn.addEventListener('click', () => activateRoute(btn.getAttribute('data-mobile-route')));
+      });
+    }
+
+    // Layer Filters & Closed Toggle
+    document.querySelectorAll('.layer-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const layer = btn.getAttribute('data-layer');
+        state.layers[layer] = !state.layers[layer];
+        document.querySelectorAll(`.layer-btn[data-layer="${layer}"]`).forEach(b => {
+          b.classList.toggle('opacity-40', !state.layers[layer]);
+          b.classList.toggle('line-through', !state.layers[layer]);
+        });
+        applyVisibility();
+      });
+    });
+
+    document.querySelectorAll('.toggle-closed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.hideClosed = !state.hideClosed;
+        applyStatuses();
+      });
+    });
+
+    // Drawer
+    const drawer = document.getElementById('detailDrawer');
+    const drawerHeader = document.getElementById('drawerHeader');
+    const drawerBody = document.getElementById('drawerBody');
+    function openDrawer() { drawer.classList.remove('drawer-closed'); }
+    function closeDrawer() { drawer.classList.add('drawer-closed'); }
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+
+    function openItemDetail(id) {
+      const item = itemLookup.get(id);
+      if (!item) return;
+      const typeNames = { green: '🟢 绿道', gentleBlue: '🔵 平缓宽蓝', steeperBlue: '🟣 进阶宽蓝', lift: '🚠 缆车', transfer: '🔄 两侧穿梭', hub: '📍 关键枢纽' };
+      const styleKey = item.category === 'hub' ? 'hub' : (item.type || 'lift');
+      const liveSt = item.category === 'hub' ? null : (state.statuses[id] || 'open');
+
+      drawerHeader.innerHTML = `
+        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+          <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200">${typeNames[styleKey]}</span>
+          ${liveSt === 'closed' ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">⛔ 未开放</span>' : liveSt === 'open' ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✅ 已开放</span>' : ''}
+          ${state.groomed[id] ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-sky-50 text-sky-700">🚜 压雪</span>' : ''}
+        </div>
+        <h2 class="text-base font-extrabold text-slate-900 leading-snug">${item.name}</h2>
+        <p class="text-xs font-medium text-slate-500">${item.zone || ''}${item.cn ? ' · ' + item.cn : ''}</p>
+      `;
+
+      drawerBody.innerHTML = `
+        <p class="leading-relaxed text-slate-700">${item.desc}</p>
+        ${item.focus ? `<div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5"><div class="text-xs font-bold text-sky-800 mb-0.5">🎯 练功重点</div><div class="text-xs font-semibold text-slate-800">${item.focus}</div></div>` : ''}
+        ${item.lift ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-xs font-bold text-slate-500 mb-0.5">🚠 关联缆车 / 入口</div><div class="text-xs font-semibold text-slate-800">${item.lift}</div></div>` : ''}
+        ${item.tips ? `<div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5"><div class="text-xs font-bold text-amber-800 mb-0.5">💡 实用提示</div><div class="text-xs leading-relaxed text-amber-950">${item.tips}</div></div>` : ''}
+        ${liveSt ? `<div class="pt-2 border-t border-slate-100 flex items-center justify-between"><span class="text-xs text-slate-400">切换开放状态:</span><button id="drawerToggleBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">${liveSt === 'closed' ? '改为已开放' : '改为未开放(灰显)'}</button></div>` : ''}
+      `;
+
+      const tb = document.getElementById('drawerToggleBtn');
+      if (tb) tb.addEventListener('click', () => {
+        state.statuses[id] = state.statuses[id] === 'closed' ? 'open' : 'closed';
+        state.sourceLabel = '自定义';
+        saveStatuses(); applyStatuses(); openItemDetail(id);
+      });
+      openDrawer();
+    }
+
+    function openRouteDrawer(routeKey) {
+      const r = GUIDED_ROUTES[routeKey];
+      if (!r) return;
+      const closedInRoute = r.highlightIds.filter(id => state.statuses[id] === 'closed').map(id => itemLookup.get(id)?.name || id);
+
+      drawerHeader.innerHTML = `
+        <div class="text-xs font-bold text-amber-700 mb-0.5">路线导航已开启 · 地图已标注步骤序号</div>
+        <h2 class="text-base font-extrabold text-slate-900 leading-snug">${r.title}</h2>
+        <p class="text-xs text-slate-500 mt-0.5">${r.subtitle}</p>
+      `;
+
+      drawerBody.innerHTML = `
+        ${closedInRoute.length ? `<div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-xs text-rose-800"><strong>⚠️ 含未开放路段：</strong>${closedInRoute.join('、')}。建议改坐免费 101 路公交。</div>` : ''}
+        ${r.callout ? `<div class="bg-teal-50 border border-teal-200 rounded-xl p-2.5 text-xs text-teal-950 leading-relaxed font-medium">${r.callout}</div>` : ''}
+        <ol class="space-y-2.5">
+          ${r.steps.map((s, i) => `
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-amber-500 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+              <div class="flex-1 text-xs leading-relaxed text-slate-700"><span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[11px] font-bold mr-1">${s.mode}</span>${s.text}</div>
+            </li>
+          `).join('')}
+        </ol>
+      `;
+      openDrawer();
+    }
+
+    // Shared Status Manager Renderer (used by both Mobile Status Tab & Desktop Modal)
+    function renderStatusManager(containerId) {
+      const el = document.getElementById(containerId);
+      const items = [...MAP_DATA.lifts, ...MAP_DATA.transfers, ...MAP_DATA.trails];
+      el.innerHTML = `
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-500">快速预设:</span>
+            <button data-preset="early" class="px-3 py-1.5 rounded-lg bg-sky-50 border border-sky-300 text-sky-800 text-xs font-bold">❄️ 12月中旬早雪季</button>
+            <button data-preset="all" class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold">🏔️ 盛雪季全开</button>
+          </div>
+          <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-bold text-amber-900">📋 导入官网实时 JSON</span>
+              <a href="https://www.parkcitymountain.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx" target="_blank" rel="noopener noreferrer" class="text-xs text-sky-700 hover:underline font-bold">打开官网状态页 ↗</a>
+            </div>
+            <p class="text-[11px] text-amber-900/80 leading-relaxed">在官网状态页控制台运行 <code class="bg-white px-1 py-0.5 rounded border border-amber-200 select-all">copy(JSON.stringify(FR.TerrainStatusFeed))</code> 后粘贴：</p>
+            <div class="flex gap-2">
+              <input data-json-input type="text" placeholder="粘贴 FR.TerrainStatusFeed JSON..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-xs select-text" />
+              <button data-json-import class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold shrink-0">同步</button>
+            </div>
+            <div data-json-fb class="text-xs font-semibold hidden"></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2">
+          <div class="text-xs font-bold text-slate-700">点击逐条切换开放 / 未开放（自动保存）：</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            ${items.map(item => {
+              const isClosed = (state.statuses[item.id] || 'open') === 'closed';
+              return `
+                <button data-toggle-id="${item.id}" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-left text-xs ${isClosed ? 'bg-slate-100 border-slate-200 text-slate-400' : 'bg-white border-slate-200 text-slate-800'}">
+                  <span class="truncate font-semibold">${item.name}</span>
+                  <span class="shrink-0 px-2 py-0.5 rounded-md text-[11px] font-bold ${isClosed ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${isClosed ? '未开放' : '开放'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      el.querySelector('[data-preset="early"]').addEventListener('click', () => {
+        state.statuses = { ...EARLY_SEASON_PRESET }; state.sourceLabel = '12月中旬实况';
+        saveStatuses(); applyStatuses(); renderStatusManager(containerId);
+      });
+      el.querySelector('[data-preset="all"]').addEventListener('click', () => {
+        state.statuses = { ...ALL_OPEN_PRESET }; state.sourceLabel = '全山开放';
+        saveStatuses(); applyStatuses(); renderStatusManager(containerId);
+      });
+      el.querySelectorAll('[data-toggle-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-toggle-id');
+          state.statuses[id] = state.statuses[id] === 'closed' ? 'open' : 'closed';
+          state.sourceLabel = '自定义';
+          saveStatuses(); applyStatuses(); renderStatusManager(containerId);
+        });
+      });
+      el.querySelector('[data-json-import]').addEventListener('click', () => {
+        const raw = el.querySelector('[data-json-input]').value.trim();
+        const fb = el.querySelector('[data-json-fb]');
+        fb.classList.remove('hidden', 'text-rose-700', 'text-emerald-700');
+        try {
+          const feed = JSON.parse(raw);
+          let matched = 0;
+          const matchers = [
+            [/^frostwood/i, 'lift-frostwood'], [/^red pine gondola/i, 'lift-red-pine'], [/^high meadow/i, 'lift-high-meadow'],
+            [/^saddleback/i, 'lift-saddleback'], [/^tombstone/i, 'lift-tombstone'], [/^over and out/i, 'lift-over-and-out'],
+            [/^orange bubble/i, 'lift-orange-bubble'], [/^super condor/i, 'lift-super-condor'], [/^timberline/i, 'lift-timberline'],
+            [/^iron mountain/i, 'lift-iron-mountain'], [/^quicksilver/i, 'transfer-quicksilver'], [/^first time/i, 'lift-first-time'],
+            [/^payday/i, 'lift-payday'], [/^king con/i, 'lift-king-con'], [/^silverlode/i, 'lift-silverlode'],
+            [/^snow dancer$/i, 'trail-snow-dancer'], [/^kokopelli$/i, 'trail-kokopelli'], [/^chicane/i, 'trail-chicane'],
+            [/^red pine road$/i, 'trail-red-pine-road'], [/^copperhead$/i, 'trail-copperhead'], [/^(upper|lower)?\s*boa$/i, 'trail-boa'],
+            [/^(echo|eclipse|flume)$/i, 'trail-eclipse-conn'], [/^chrome alley$/i, 'transfer-chrome-alley'], [/^home run$/i, 'trail-home-run'],
+            [/^(lower silver skis|treasure hollow)$/i, 'trail-silver-skis'], [/^king con( run)?$/i, 'trail-king-con-run'],
+            [/^king'?s crown$/i, 'trail-kings-crown'], [/^assessment$|^georgeanna$/i, 'trail-assessment']
+          ];
+          (feed.Lifts || []).forEach(l => {
+            const isOpen = String(l.Status || '').toLowerCase() === 'open';
+            matchers.forEach(([re, id]) => { if ((id.startsWith('lift-') || id === 'transfer-quicksilver') && re.test(l.Name || '')) { state.statuses[id] = isOpen ? 'open' : 'closed'; matched++; } });
+          });
+          (feed.GroomingAreas || []).forEach(a => (a.Trails || []).forEach(tr => {
+            const isOpen = !!tr.IsOpen;
+            matchers.forEach(([re, id]) => { if ((id.startsWith('trail-') || id === 'transfer-chrome-alley') && re.test(tr.Name || '')) { state.statuses[id] = isOpen ? 'open' : 'closed'; if (typeof tr.IsGroomed === 'boolean') state.groomed[id] = tr.IsGroomed; matched++; } });
+          }));
+          if (!matched) throw new Error('未匹配到 Park City 数据');
+          state.statuses['transfer-ski-to-tombstone'] = state.statuses['transfer-quicksilver'];
+          state.sourceLabel = `官网 JSON (${matched}项)`;
+          saveStatuses(); applyStatuses(); renderStatusManager(containerId);
+          fb.textContent = `✅ 成功同步 ${matched} 条官网状态！`; fb.classList.add('text-emerald-700');
+        } catch (err) {
+          fb.textContent = `❌ 解析失败：${err.message}`; fb.classList.add('text-rose-700');
+        }
+      });
+    }
+
+    const statusModal = document.getElementById('statusModal');
+    document.getElementById('desktopStatusBtn').addEventListener('click', () => {
+      renderStatusManager('desktopStatusContent');
+      statusModal.classList.remove('hidden');
+    });
+    document.getElementById('closeStatusModalBtn').addEventListener('click', () => statusModal.classList.add('hidden'));
+    statusModal.addEventListener('click', (e) => { if (e.target === statusModal) statusModal.classList.add('hidden'); });
+
+    // Pan, Pinch-Zoom & Double-Tap Zoom
+    const mapEl = document.getElementById('tab-map');
+    function zoomBy(factor, cx = 750, cy = 460) {
+      const next = Math.min(Math.max(state.scale * factor, 0.7), 3.6);
+      const ratio = next / state.scale;
+      state.tx = cx - (cx - state.tx) * ratio;
+      state.ty = cy - (cy - state.ty) * ratio;
+      state.scale = next;
+      updateTransform(false);
+    }
+    document.getElementById('zoomInBtn').addEventListener('click', () => zoomBy(1.28));
+    document.getElementById('zoomOutBtn').addEventListener('click', () => zoomBy(0.78));
+    document.getElementById('resetViewBtn').addEventListener('click', () => focusZone('all'));
+
+    let isDragging = false, lastX = 0, lastY = 0, touchDist = 0, lastTap = 0;
+    mapEl.addEventListener('mousedown', (e) => {
+      if (e.target.closest('aside') || e.target.closest('button')) return;
+      isDragging = true; lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      state.tx += (e.clientX - lastX) * (1500 / mapEl.clientWidth);
+      state.ty += (e.clientY - lastY) * (920 / mapEl.clientHeight);
+      lastX = e.clientX; lastY = e.clientY;
+      updateTransform(false);
+    });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+    mapEl.addEventListener('wheel', (e) => { e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.12 : 0.89); }, { passive: false });
+
+    mapEl.addEventListener('touchstart', (e) => {
+      if (e.target.closest('aside') || e.target.closest('button')) return;
+      if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - lastTap < 280) zoomBy(1.45);
+        lastTap = now;
+        isDragging = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        isDragging = false;
+        touchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      }
+    }, { passive: true });
+    mapEl.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1 && isDragging) {
+        state.tx += (e.touches[0].clientX - lastX) * (1500 / mapEl.clientWidth);
+        state.ty += (e.touches[0].clientY - lastY) * (920 / mapEl.clientHeight);
+        lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+        updateTransform(false);
+      } else if (e.touches.length === 2) {
+        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        if (touchDist > 0) zoomBy(d / touchDist);
+        touchDist = d;
+      }
+    }, { passive: true });
+    mapEl.addEventListener('touchend', () => { isDragging = false; touchDist = 0; });
+
+    document.getElementById('trailSvg').addEventListener('click', (e) => {
+      if (!e.target.closest('.map-element')) closeDrawer();
+    });
+
+    // Init: on mobile, start focused nicely on Canyons Village so labels are immediately readable!
+    renderMap();
+    renderMobileRouteCards();
+    applyStatuses();
+    applyVisibility();
+    if (window.innerWidth < 768) {
+      focusZone('canyons');
+    }
+  </script>
+</body>
+</html>
