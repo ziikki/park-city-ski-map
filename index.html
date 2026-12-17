@@ -439,7 +439,9 @@
         { id: 'trail-silver-skis', name: 'Lower Silver Skis', cn: 'Home Run 旁压雪入门蓝', type: 'gentleBlue', maxPitch: 16, avgPitch: 11, path: C(N.HOMERUN_UPPER, 570, 625, 490, 725, N.HOMERUN_LOWER), labelDy: 14, zone: 'Mountain Village 侧 · 中下段', focus: '零压力绿转蓝分叉', lift: '从 Home Run 分叉并汇回', desc: '12/16 已开放且压雪！从 Home Run 分出来练一小段宽蓝再汇回绿道，心理零负担。', tips: '🚜 今日已压雪！' },
 
         // --- CANYONS CORE ---
-        { id: 'trail-copperhead', name: 'Copperhead', cn: 'Iron Mountain 流畅长蓝', type: 'steeperBlue', maxPitch: 21, avgPitch: 14, path: C(N.TOMBSTONE_TOP, 902, 325, 922, 468, N.TOMBSTONE_BASE), labelDy: -7, zone: 'Canyons 侧 · Iron Mountain', focus: '进阶流畅连弯', lift: 'Iron Mountain / Tombstone', desc: '12/16 Iron Mountain 区域 0/20 暂未开放。', tips: '今天在 Tombstone 侧请刷已压雪的 Red Pine Road & Another World。' },
+        { id: 'trail-copperhead', name: 'Copperhead', cn: 'Iron Mountain 流畅长蓝', type: 'steeperBlue', liftId: 'lift-tombstone', maxPitch: 21, avgPitch: 14, path: C(N.TOMBSTONE_TOP, 888, 325, 908, 468, N.TOMBSTONE_BASE), labelDy: -7, zone: 'Canyons 侧 · Iron Mountain', focus: '进阶流畅连弯', lift: 'Iron Mountain / Tombstone', desc: '12/16 Iron Mountain 区域 0/20 暂未开放。', tips: '今天在 Tombstone 侧请刷已压雪的 Red Pine Road & Another World。' },
+        { id: 'trail-silver-spur-rhapsody', name: 'Silver Spur → Rhapsody', cn: '含 South Fork · 林间豪宅区蓝道 (未压雪)', type: 'steeperBlue', expanded: true, liftId: 'lift-tombstone', maxPitch: 19, avgPitch: 13, path: C(N.TOMBSTONE_TOP, 932, 330, 954, 470, N.TOMBSTONE_BASE), labelDy: -6, zone: 'Canyons 侧 · Tombstone / Peak 5', focus: '蜿蜒林间风景 · 易起自然雪包', lift: 'Tombstone / Peak 5 Express', desc: '串联 Silver Spur → Rhapsody → South Fork 的风景中级线，穿过 Colony 豪宅区和雪道桥。但雪道偏窄且 12/16 未压雪，下午易起自然雪包 (Moguls)。', tips: '⚠️ 今日未压雪！想练平整走刃请滑旁边压雪的 Another World / Red Pine Road；想体验蜿蜒地形和轻微雪包可来滑一趟。' },
+        { id: 'trail-upper-crowning', name: 'Upper Crowning Glory', cn: 'Peak 5 顶部今日压雪蓝道', type: 'gentleBlue', expanded: true, isConnector: true, liftId: 'lift-peak5', maxPitch: 16, avgPitch: 11, path: Q(N.PEAK5_TOP, 1025, 138, N.TOMBSTONE_TOP), labelDy: -7, zone: 'Canyons 侧 · Peak 5', focus: '高海拔白杨林压雪宽蓝', lift: 'Peak 5 Express (慢速四人椅)', desc: '从 Peak 5 顶往左下的宽阔风景蓝道，穿行白杨林与松林，12/16 已开放且压雪！接下去可连 Tombstone 压雪道。', tips: '🚜 上段今日已压雪！但接在下面的 Middle Crowning Glory 今日未压雪，不想踩雪包的话可滑向 Red Pine Road / Another World。' },
         { id: 'trail-red-pine-road', name: 'Red Pine Road', cn: '超长风景压雪缓蓝', type: 'gentleBlue', maxPitch: 14, avgPitch: 9, path: C(N.TOMBSTONE_TOP, 1005, 315, 1020, 455, N.TOMBSTONE_BASE), labelDy: -7, zone: 'Canyons 侧 · Tombstone', focus: '长距离连弯巡航', lift: 'Tombstone Express', desc: '12/16 已开放且压雪！整条道 80% 接近绿道级平缓坡度，中段展开成极宽压雪面。', tips: '🚜 今日已压雪！滑完到底坐 Over and Out 返回基地。' },
         { id: 'trail-chicane', name: 'Chicane', cn: '去 Tombstone 慢速压雪道', type: 'gentleBlue', maxPitch: 13, avgPitch: 8, path: C(N.RED_PINE, 1120, 505, 1062, 548, N.TOMBSTONE_BASE), labelDy: -7, zone: 'Canyons 侧 · 连接道', focus: '长距离缓坡滑行', lift: 'Red Pine Lodge 出发', desc: '12/16 已开放且压雪！从 Red Pine Lodge 去往 Tombstone Express 必经缓蓝。', tips: '🚜 今日已压雪！' },
         { id: 'trail-high-meadow', name: 'High Meadow (Mellow Moose)', cn: '半山独立压雪新手绿道区', type: 'green', maxPitch: 10, avgPitch: 7, path: C(N.HIGH_MEADOW_TOP, 1066, 385, 1102, 442, N.RED_PINE), labelDy: 14, zone: 'Canyons 侧 · High Meadow', focus: '新手热身控速', lift: 'High Meadow Lift', desc: '12/16 Mellow Moose 与 Sweet Pea 均已开放且压雪！宽阔平缓且安全。', tips: '⚠️ 今日 Doc\'s Run 未开，滑完回 Red Pine 坐 Red Pine Gondola 下山。' },
@@ -638,6 +640,8 @@
       'trail-chicane': 'open',
       'trail-red-pine-road': 'open',
       'trail-another-world': 'open',
+      'trail-upper-crowning': 'open',
+      'trail-silver-spur-rhapsody': 'open',
       'trail-9990-chutes': 'open',
       'trail-snow-dancer': 'closed',   // Confirmed NOT open on 12/16!
       'trail-docs-run': 'closed',
@@ -670,11 +674,13 @@
       'trail-chicane': true,
       'trail-red-pine-road': true,
       'trail-another-world': true,
+      'trail-upper-crowning': true,
+      'trail-silver-spur-rhapsody': false,
       'trail-9990-chutes': false
     };
 
     const ALL_OPEN_PRESET = Object.fromEntries(Object.keys(LIVE_DEC16_STATUSES).map(k => [k, 'open']));
-    const STORAGE_KEY = 'pc_mobile_map_statuses_2026_12_16_v4';
+    const STORAGE_KEY = 'pc_mobile_map_statuses_2026_12_16_v5';
 
     const state = {
       layers: { green: true, gentleBlue: true, steeperBlue: true, black: true, lift: true, transfer: true },
@@ -1150,6 +1156,8 @@
       [/^chicane/i, 'trail-chicane'],
       [/^red pine road$/i, 'trail-red-pine-road'],
       [/^another world$/i, 'trail-another-world'],
+      [/^upper crowning glory$/i, 'trail-upper-crowning'],
+      [/^silver spur$|^rhapsody$|^south fork$|^middle crowning glory$/i, 'trail-silver-spur-rhapsody'],
       [/^copperhead$/i, 'trail-copperhead'],
       [/^day break$/i, 'trail-day-break'],
       [/^harmony$/i, 'trail-harmony'],
@@ -1258,9 +1266,162 @@
       return matched;
     }
 
+    const STATUS_GROUPS = [
+      {
+        region: 'Canyons Village 侧（住处直达）',
+        pods: [
+          { liftId: 'lift-frostwood', trailIds: [] },
+          { liftId: 'lift-red-pine', trailIds: ['trail-chicane', 'trail-raptor-way'] },
+          { liftId: 'lift-high-meadow', trailIds: ['trail-high-meadow'] },
+          { liftId: 'lift-saddleback', trailIds: ['trail-kokopelli', 'trail-mainline', 'trail-snow-dancer'] },
+          { liftId: 'lift-tombstone', trailIds: ['trail-red-pine-road', 'trail-another-world', 'trail-silver-spur-rhapsody', 'trail-copperhead'] },
+          { liftId: 'lift-over-and-out', trailIds: [] },
+          { liftId: 'lift-peak5', trailIds: ['trail-upper-crowning', 'trail-harmony'] },
+          { liftId: 'lift-9990', trailIds: ['trail-9990-chutes'] },
+          { liftId: 'lift-orange-bubble', trailIds: ['trail-docs-run', 'trail-retreat', 'trail-eclipse-conn'] },
+          { liftId: 'lift-sun-peak', trailIds: ['trail-apex-ridge'] },
+          { liftId: 'lift-super-condor', trailIds: ['trail-boa', 'trail-willow-draw'] }
+        ]
+      },
+      {
+        region: 'Mountain Village 侧（Park City 老城区）',
+        pods: [
+          { liftId: 'lift-silverlode', trailIds: ['trail-keystone', 'trail-mels-alley', 'trail-claimjumper', 'trail-assessment', 'trail-home-run', 'trail-silver-skis'] },
+          { liftId: 'lift-first-time', trailIds: ['trail-first-time'] },
+          { liftId: 'lift-payday', trailIds: ['trail-payday-to-bonanza', 'trail-kings-crown', 'trail-payday'] },
+          { liftId: 'lift-crescent', trailIds: [] },
+          { liftId: 'lift-bonanza', trailIds: ['trail-parleys-park'] },
+          { liftId: 'lift-mcconkeys', trailIds: ['trail-mcconkeys-bowl'] },
+          { liftId: 'lift-motherlode', trailIds: ['trail-single-jack'] },
+          { liftId: 'lift-king-con', trailIds: ['trail-king-con-run', 'trail-broadway', 'trail-drift'] },
+          { liftId: 'lift-town', trailIds: ['trail-quit-n-time'] }
+        ]
+      },
+      {
+        region: '两侧穿梭走廊（翻山 & 地面公交）',
+        pods: [
+          { liftId: 'transfer-bus', trailIds: [] },
+          { liftId: 'transfer-quicksilver', trailIds: ['transfer-ski-to-tombstone'] },
+          { liftId: 'lift-timberline', trailIds: [] },
+          { liftId: 'lift-iron-mountain', trailIds: ['transfer-chrome-alley'] },
+          { liftId: 'lift-dreamcatcher', trailIds: ['trail-day-break'] }
+        ]
+      }
+    ];
+
+    state.statusViewMode = 'grouped'; // 'grouped' | 'lifts' | 'trails' | 'groomed'
+
+    function trailDiffDot(type) {
+      if (type === 'green') return '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block shrink-0"></span>';
+      if (type === 'gentleBlue') return '<span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block shrink-0"></span>';
+      if (type === 'steeperBlue') return '<span class="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block shrink-0"></span>';
+      if (type === 'black') return '<span class="w-2 h-2 rotate-45 bg-slate-900 inline-block shrink-0"></span>';
+      return '<span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block shrink-0"></span>';
+    }
+
+    function renderTrailRow(id) {
+      const item = itemLookup.get(id);
+      if (!item) return '';
+      const isClosed = (state.statuses[id] || 'open') === 'closed';
+      const isGroomed = !isClosed && !!state.groomed[id];
+      const badgeCls = isClosed
+        ? 'bg-rose-100 text-rose-700'
+        : (isGroomed ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800');
+      const badgeTxt = isClosed ? '未开放' : (isGroomed ? '🚜 压雪开放' : '开放·未压雪');
+      return `
+        <button data-toggle-id="${id}" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-left text-xs transition-colors ${isClosed ? 'bg-slate-50 border-slate-200/80 text-slate-400' : 'bg-white border-slate-200 text-slate-800 hover:border-sky-300'}">
+          <span class="flex items-center gap-2 min-w-0">
+            ${trailDiffDot(item.type)}
+            <span class="truncate font-semibold">${item.name}</span>
+            ${item.maxPitch ? `<span class="text-[10px] font-bold text-slate-400 shrink-0">${item.maxPitch}°</span>` : ''}
+          </span>
+          <span class="shrink-0 px-2 py-0.5 rounded-md text-[10.5px] font-bold ${badgeCls}">${badgeTxt}</span>
+        </button>
+      `;
+    }
+
+    function renderLiftHeaderBtn(id, compact = false) {
+      const item = itemLookup.get(id);
+      if (!item) return '';
+      const isClosed = (state.statuses[id] || 'open') === 'closed';
+      const icon = item.mode === 'bus' ? '🚌' : (item.isGondola || item.mode === 'gondola' ? '🚠' : '🎿');
+      return `
+        <button data-toggle-id="${id}" class="w-full flex items-center justify-between gap-2 ${compact ? 'px-3 py-2 rounded-xl border' : 'px-3 py-2.5 rounded-xl border'} text-left text-xs transition-colors ${isClosed ? 'bg-slate-100 border-slate-200 text-slate-500' : 'bg-slate-900 border-slate-900 text-white'}">
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold shrink-0 ${isClosed ? 'bg-slate-200 text-slate-600' : 'bg-white/15 text-sky-200'}">${item.mode === 'bus' ? '公交' : '缆车'}</span>
+            <span class="truncate font-extrabold">${icon} ${item.name}</span>
+          </span>
+          <span class="shrink-0 px-2 py-0.5 rounded-md text-[10.5px] font-bold ${isClosed ? 'bg-rose-100 text-rose-700' : 'bg-emerald-500 text-white'}">${isClosed ? '停运' : '运行中'}</span>
+        </button>
+      `;
+    }
+
     function renderStatusManager(containerId) {
       const el = document.getElementById(containerId);
-      const items = [...MAP_DATA.trails, ...MAP_DATA.lifts, ...MAP_DATA.transfers];
+      const mode = state.statusViewMode || 'grouped';
+
+      const allLifts = [...MAP_DATA.lifts, ...MAP_DATA.transfers.filter(t => t.mode !== 'ski')];
+      const allTrails = [...MAP_DATA.trails, ...MAP_DATA.transfers.filter(t => t.mode === 'ski')];
+      const openLiftsCount = allLifts.filter(i => (state.statuses[i.id] || 'open') !== 'closed').length;
+      const openTrailsCount = allTrails.filter(i => (state.statuses[i.id] || 'open') !== 'closed').length;
+      const groomedTrailsCount = allTrails.filter(i => (state.statuses[i.id] || 'open') !== 'closed' && state.groomed[i.id]).length;
+
+      let listHtml = '';
+      if (mode === 'grouped') {
+        listHtml = STATUS_GROUPS.map(group => `
+          <div class="space-y-2">
+            <div class="text-xs font-extrabold text-slate-900 px-1 pt-1 flex items-center justify-between">
+              <span>${group.region}</span>
+            </div>
+            <div class="space-y-2.5">
+              ${group.pods.map(pod => {
+                const liftOpen = (state.statuses[pod.liftId] || 'open') !== 'closed';
+                const trailsHtml = pod.trailIds.length
+                  ? `<div class="pl-3 ml-2.5 border-l-2 ${liftOpen ? 'border-sky-200' : 'border-slate-200'} space-y-1.5 pt-1.5">${pod.trailIds.map(renderTrailRow).join('')}</div>`
+                  : '';
+                return `<div class="bg-white rounded-2xl p-2.5 border border-slate-200/90 shadow-2xs">${renderLiftHeaderBtn(pod.liftId)}${trailsHtml}</div>`;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+      } else if (mode === 'lifts') {
+        listHtml = STATUS_GROUPS.map(group => `
+          <div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
+            <div class="text-xs font-extrabold text-slate-900">${group.region}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              ${group.pods.map(pod => renderLiftHeaderBtn(pod.liftId, true)).join('')}
+            </div>
+          </div>
+        `).join('');
+      } else if (mode === 'trails') {
+        listHtml = STATUS_GROUPS.map(group => {
+          const ids = group.pods.flatMap(p => p.trailIds);
+          if (!ids.length) return '';
+          return `
+            <div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
+              <div class="text-xs font-extrabold text-slate-900">${group.region}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${ids.map(renderTrailRow).join('')}</div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        // groomed only
+        listHtml = STATUS_GROUPS.map(group => {
+          const ids = group.pods.flatMap(p => p.trailIds).filter(id => (state.statuses[id] || 'open') !== 'closed' && state.groomed[id]);
+          if (!ids.length) return '';
+          return `
+            <div class="bg-white rounded-2xl p-3 border border-emerald-200 space-y-2">
+              <div class="text-xs font-extrabold text-emerald-900">🚜 ${group.region} · 今日压雪 (${ids.length}条)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${ids.map(renderTrailRow).join('')}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const tabCls = (k) => mode === k
+        ? 'bg-slate-900 text-white border-slate-900'
+        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
+
       el.innerHTML = `
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
           <div class="flex flex-wrap items-center gap-2">
@@ -1270,10 +1431,10 @@
           </div>
           <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3 space-y-2">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <span class="text-xs font-bold text-amber-900">📋 粘贴任意一日官网 JSON 一键同步</span>
+              <span class="text-xs font-bold text-amber-900">📋 粘贴官网 JSON 一键同步</span>
               <a href="https://www.parkcitymountain.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx" target="_blank" rel="noopener noreferrer" class="text-xs text-sky-700 hover:underline font-bold">打开官网状态页 ↗</a>
             </div>
-            <p class="text-[11px] text-amber-900/80 leading-relaxed">同时支持粘贴 <strong>areas 摘要 JSON</strong> 或官网原版 <code class="bg-white px-1 py-0.5 rounded border border-amber-200 select-all">FR.TerrainStatusFeed</code> JSON：</p>
+            <p class="text-[11px] text-amber-900/80 leading-relaxed">支持 <strong>areas 摘要 JSON</strong> 或官网原版 <code class="bg-white px-1 py-0.5 rounded border border-amber-200 select-all">FR.TerrainStatusFeed</code> JSON：</p>
             <div class="flex gap-2">
               <input data-json-input type="text" placeholder="粘贴 Park City JSON..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-xs select-text" />
               <button data-json-import class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold shrink-0">同步</button>
@@ -1281,17 +1442,22 @@
             <div data-json-fb class="text-xs font-semibold hidden"></div>
           </div>
         </div>
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2">
-          <div class="text-xs font-bold text-slate-700">雪道与缆车实时状态（🚜=今日压雪 · 点击切换开/关）：</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-            ${items.map(item => {
-              const isClosed = (state.statuses[item.id] || 'open') === 'closed';
-              const isGroomed = !isClosed && !!state.groomed[item.id];
-              return `<button data-toggle-id="${item.id}" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-left text-xs ${isClosed ? 'bg-slate-100 border-slate-200 text-slate-400' : 'bg-white border-slate-200 text-slate-800'}"><span class="truncate font-semibold">${isGroomed ? '🚜 ' : ''}${item.name}${item.maxPitch ? ` (${item.maxPitch}°)` : ''}</span><span class="shrink-0 px-2 py-0.5 rounded-md text-[11px] font-bold ${isClosed ? 'bg-rose-100 text-rose-700' : (isGroomed ? 'bg-sky-100 text-sky-800' : 'bg-emerald-100 text-emerald-700')}">${isClosed ? '未开放' : (isGroomed ? '压雪开放' : '开放')}</span></button>`;
-            }).join('')}
-          </div>
+
+        <!-- View Mode Tabs: Grouped by Lift / Lifts Only / Trails Only / Groomed Only -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <button data-smode="grouped" class="px-3 py-1.5 rounded-xl border text-xs font-bold shrink-0 ${tabCls('grouped')}">🏔️ 按缆车分组</button>
+          <button data-smode="lifts" class="px-3 py-1.5 rounded-xl border text-xs font-bold shrink-0 ${tabCls('lifts')}">🚠 只看缆车 (${openLiftsCount}/${allLifts.length})</button>
+          <button data-smode="trails" class="px-3 py-1.5 rounded-xl border text-xs font-bold shrink-0 ${tabCls('trails')}">⛷️ 只看雪道 (${openTrailsCount}/${allTrails.length})</button>
+          <button data-smode="groomed" class="px-3 py-1.5 rounded-xl border text-xs font-bold shrink-0 ${tabCls('groomed')}">🚜 今日压雪 (${groomedTrailsCount})</button>
         </div>
+
+        <div class="space-y-3">${listHtml}</div>
       `;
+
+      el.querySelectorAll('[data-smode]').forEach(btn => btn.addEventListener('click', () => {
+        state.statusViewMode = btn.getAttribute('data-smode');
+        renderStatusManager(containerId);
+      }));
       el.querySelector('[data-preset="dec16"]').addEventListener('click', () => {
         state.statuses = { ...LIVE_DEC16_STATUSES };
         state.groomed = { ...LIVE_DEC16_GROOMED };
