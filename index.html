@@ -124,7 +124,8 @@
       <!-- Desktop Guided Routes -->
       <div class="hidden md:flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
         <span class="text-[11px] font-bold text-slate-400 shrink-0 mr-1">今日推荐路线:</span>
-        <button data-route="keystone" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold border border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100">⭐ Thaynes 刷 Keystone (推荐)</button>
+        <button data-route="pioneerMcConkey" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100">🏔️ Pioneer + McConkey's (新开)</button>
+        <button data-route="keystone" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold border border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100">⭐ Thaynes 刷 Keystone</button>
         <button data-route="warmup" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">✨ Canyons 热身 (Kokopelli/Mainline)</button>
         <button data-route="tombstone" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">⛷️ Tombstone & Peak 5</button>
         <button data-route="busTransfer" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">🚌 101公交穿梭 (今日跨区必选)</button>
@@ -217,7 +218,7 @@
             <text x="38" y="782" font-size="11.5" font-weight="700" fill="#94A3B8">▼ 山脚 BASE</text>
 
             <text x="355" y="52" text-anchor="middle" font-size="17" font-weight="800" fill="#0F172A">← MOUNTAIN VILLAGE 侧（Park City 老城区）</text>
-            <text x="355" y="73" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748B">Summit House 汇聚 Bonanza/Silverlode/Motherlode · Keystone & Single Jack 在 Thaynes</text>
+            <text x="355" y="73" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748B">Pioneer &amp; McConkey's 已开放共享底站 · Pioneer 顶经 Meadow Road 88m 直通 Thaynes / Keystone</text>
 
             <text x="1263" y="52" text-anchor="middle" font-size="17" font-weight="800" fill="#0F172A">CANYONS VILLAGE 侧（住处直达） →</text>
             <text x="1263" y="73" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748B">Tombstone → Silver Spur 进 Peak 5/9990 · Red Pine Road 回 Red Pine Lodge</text>
@@ -263,7 +264,8 @@
       <div class="bg-gradient-to-br from-sky-50 to-emerald-50 border border-sky-200 rounded-2xl p-3.5 space-y-1.5 shadow-xs">
         <div class="text-xs font-extrabold text-sky-900">📅 12/16 实况速报（OSM 真实拓扑校准）</div>
         <ul class="text-xs text-slate-700 space-y-1 leading-relaxed list-disc pl-4">
-          <li><strong>Keystone 真实走法</strong>：老城区坐 Bonanza / Silverlode 到 <strong>Summit House</strong> → 滑 Single Jack 到 <strong>Thaynes 底</strong> → 坐 <strong>Thaynes Lift</strong> 上顶刷 <strong>Keystone 🚜</strong>！</li>
+          <li><strong>Pioneer &amp; McConkey's 新开联动</strong>：Summit House 滑 Mid-Mountain 到<strong>共享底站</strong> → 坐 <strong>McConkey's</strong> 刷 <strong>Georgeanna 🚜</strong>，或坐 <strong>Pioneer</strong> 经 <strong>Meadow Road (88m)</strong> 直接切 <strong>Keystone 🚜</strong>（免滑未压雪 Single Jack！），走 <strong>Flat Iron → Bonanza 🚜</strong> 回山脚！</li>
+          <li><strong>Keystone 两种走法</strong>：① Summit House → Single Jack → Thaynes 椅 → <strong>Keystone 🚜</strong>；② Mid-Mountain → <strong>Pioneer 椅</strong> → Meadow Road → <strong>Keystone 🚜</strong>！</li>
           <li><strong>Canyons 真实接驳</strong>：Tombstone 顶滑 <strong>Red Pine Road 🚜</strong> 回 Red Pine；滑 <strong>Another World 🚜</strong> 回 Tombstone 底；滑 <strong>Silver Spur</strong> 进 <strong>Peak 5 / 9990 共享底站</strong>！</li>
           <li><strong>跨区</strong>：Iron Mountain 今日 0/20 未开，请坐<strong>免费 101 路公交</strong>。</li>
         </ul>
@@ -343,11 +345,12 @@
       MV_BASE:         { x: 278, y: 805 },
       PAYDAY_TOP:      { x: 242, y: 470 },
       BONANZA_BASE:    { x: 355, y: 505 }, // Crescent Top + Town Lift Top + Bonanza Bot + Home Run mid!
-      MCCONKEYS_BASE:  { x: 175, y: 295 }, // Accessed from Summit House via Home Run / Mid-Mtn Meadows
-      MCCONKEYS_TOP:   { x: 108, y: 122 },
-      SUMMIT_HOUSE:    { x: 432, y: 215 }, // Bonanza Top + Silverlode Top + Motherlode Top!
-      THAYNES_TOP:     { x: 548, y: 108 }, // Thaynes Lift Top -> Keystone starts here (21m)!
-      THAYNES_BASE:    { x: 598, y: 262 }, // Thaynes Lift Bot <- Single Jack (0m!) & Keystone end here!
+      MCCONKEYS_BASE:  { x: 192, y: 342 }, // Shared Pioneer & McConkey's Base (OSM: 114m apart!)
+      MCCONKEYS_TOP:   { x: 88,  y: 126 }, // McConkey's Peak (9,990ft)
+      PIONEER_TOP:     { x: 332, y: 118 }, // Pioneer Lift Top (~9,500ft, OSM: 88m from Thaynes Top via Meadow Road!)
+      SUMMIT_HOUSE:    { x: 432, y: 228 }, // Bonanza Top + Silverlode Top + Motherlode Top!
+      THAYNES_TOP:     { x: 548, y: 110 }, // Thaynes Lift Top -> Keystone starts here (21m)!
+      THAYNES_BASE:    { x: 598, y: 268 }, // Thaynes Lift Bot <- Single Jack (0m!) & Keystone end here!
       KING_CON_BASE:   { x: 472, y: 622 },
       KING_CON_TOP:    { x: 482, y: 382 },
       MINERS_CAMP:     { x: 615, y: 468 }, // Silverlode Bot + Motherlode Bot + Quicksilver West!
@@ -388,7 +391,7 @@
 
     const JUNCTIONS = [
       { node: N.FIRST_TIME_TOP }, { node: N.PAYDAY_TOP }, { node: N.KING_CON_BASE }, { node: N.KING_CON_TOP },
-      { node: N.THAYNES_TOP }, { node: N.MCCONKEYS_BASE, expanded: true }, { node: N.MCCONKEYS_TOP, expanded: true },
+      { node: N.THAYNES_TOP }, { node: N.PIONEER_TOP }, { node: N.MCCONKEYS_TOP },
       { node: N.IRON_MTN_TOP }, { node: N.DREAMSCAPE_BASE, expanded: true }, { node: N.DREAMSCAPE_TOP, expanded: true },
       { node: N.TOMBSTONE_TOP }, { node: N.PEAK5_TOP, expanded: true }, { node: N.PEAK_9990_TOP, expanded: true },
       { node: N.OVER_OUT_TOP }, { node: N.HIGH_MEADOW_TOP }, { node: N.SADDLEBACK_TOP },
@@ -400,8 +403,9 @@
       hubs: [
         // Mountain Village Hubs
         { id: 'hub-mv-base', name: 'Mountain Village Base', cn: 'Park City 老城区基地', ...N.MV_BASE, labelOffset: { dx: 0, dy: 28 }, zone: '老城区 · 山脚', desc: '山脚直达 First Time / Turtle Trail 绿道，PayDay 与 Crescent 缆车起点，3.5 英里 Home Run 直达这里。', tips: '上午 12 点前停车需预约，从华尔道夫坐免费 101 路公交最省事。' },
-        { id: 'hub-bonanza-base', name: 'Mid-Mtn / Bonanza 底', cn: 'Crescent & Town 落脚点', ...N.BONANZA_BASE, labelOffset: { dx: -8, dy: 26 }, zone: '老城区 · 半山', desc: 'Crescent Express 与 Town Lift 汇合点、Bonanza Express 起点，也是 Home Run 绿道中段枢纽！', tips: '从山脚坐 Crescent 上到这里，换乘 Bonanza 直达 Summit House！' },
-        { id: 'hub-summit-house', name: 'Summit House', cn: 'Bonanza/Silverlode/Motherlode 顶', ...N.SUMMIT_HOUSE, labelOffset: { dx: -16, dy: -26 }, zone: '老城区 · 核心山顶', desc: '老城区最大高海拔枢纽！Bonanza、Silverlode、Motherlode 三条高速缆车全部在此汇合！', tips: '往右滑 Single Jack 进 Thaynes 刷 Keystone；往右下刷 Mel\'s Alley / Parley\'s Park / Claimjumper 回 Miners Camp；往左下走 Home Run 一路滑回山脚！' },
+        { id: 'hub-bonanza-base', name: 'Mid-Mtn / Bonanza 底', cn: 'Crescent & Town 落脚点', ...N.BONANZA_BASE, labelOffset: { dx: -8, dy: 26 }, zone: '老城区 · 半山', desc: 'Crescent Express 与 Town Lift 汇合点、Bonanza Express 起点，也是 Home Run 与 Flat Iron/Bonanza 绿道汇合枢纽！', tips: '从山脚坐 Crescent 上到这里，换乘 Bonanza 直达 Summit House！' },
+        { id: 'hub-pioneer-mcconkeys', name: "Pioneer / McConkey's 底", cn: '两缆车共享底站 (114m)', ...N.MCCONKEYS_BASE, labelOffset: { dx: -22, dy: 28 }, zone: '老城区 · Pioneer / McConkey\'s', desc: '实测 OSM Pioneer Lift 与 McConkey\'s Express 底站仅距 114m，现已双双开放！从 Summit House 滑 Mid-Mountain 绿道即可轻松抵达！', tips: '坐 McConkey\'s 刷压雪的 Georgeanna → Woodside；坐 Pioneer 刷 Comstock / Lucky Boy 或经 Meadow Road (88m) 直切 Thaynes 刷 Keystone！想下山直接滑压雪绿道 Flat Iron → Bonanza 回 Bonanza 底接 Home Run！' },
+        { id: 'hub-summit-house', name: 'Summit House', cn: 'Bonanza/Silverlode/Motherlode 顶', ...N.SUMMIT_HOUSE, labelOffset: { dx: -16, dy: -26 }, zone: '老城区 · 核心山顶', desc: '老城区最大高海拔枢纽！Bonanza、Silverlode、Motherlode 三条高速缆车全部在此汇合！', tips: '往左滑 Mid-Mountain 进 Pioneer / McConkey\'s 共享底站；往右滑 Single Jack 进 Thaynes；往右下刷 Mel\'s Alley / Claimjumper 回 Miners Camp；往左下走 Home Run 滑回山脚！' },
         { id: 'hub-thaynes-base', name: 'Thaynes Base', cn: 'Thaynes 双人椅底站', ...N.THAYNES_BASE, labelOffset: { dx: 18, dy: 24 }, zone: '老城区 · Thaynes 峡谷', desc: 'Thaynes 经典双人椅底站！从 Summit House 滑 Single Jack 直达这里（0m），坐 Thaynes 上顶即可刷 Keystone！', tips: '想离开 Thaynes 峡谷，顺 Thaynes Canyon 即可滑回 Miners Camp / Motherlode 底站。' },
         { id: 'hub-miners-camp', name: 'Miners Camp', cn: 'Silverlode/Motherlode/Quicksilver 底', ...N.MINERS_CAMP, labelOffset: { dx: 6, dy: 28 }, zone: '老城区 · 半山枢纽', desc: 'Silverlode Express、Motherlode Express 与 Quicksilver 跨山缆车共同的半山枢纽，配有大型餐厅。', tips: '老城区各区刷累了非常推荐来这里休息吃午饭。' },
         { id: 'hub-town-lift', name: 'Town Lift (Main St)', cn: 'Park City 历史主街', ...N.TOWN_BASE, labelOffset: { dx: 18, dy: 28 }, expanded: true, zone: '老城区 · 镇中心', desc: '历史小镇主街入口！Quit\'N Time 开放后可直接滑进主街吃饭，饭后坐 Town Lift 直达 Bonanza 底。', tips: '12/16 Quit\'N Time 尚未开放。' },
@@ -429,7 +433,8 @@
         { id: 'lift-motherlode', name: 'Motherlode Express', cn: 'Miners Camp→Summit House 进阶椅', type: 'lift', expanded: true, path: Q(N.MINERS_CAMP, 540, 325, N.SUMMIT_HOUSE), labelDy: -6, zone: '老城区 · 扩展', desc: '今日已开！与 Silverlode 并行通往 Summit House，衔接 Thaynes 峡谷与 Single Jack！' },
         { id: 'lift-thaynes', name: '⭐ Thaynes Lift (双人椅)', cn: 'Keystone 专属缆车', type: 'lift', path: L(N.THAYNES_BASE, N.THAYNES_TOP), labelDy: -7, zone: '老城区 · Thaynes', desc: '经典固定抱索双人椅！从 Summit House 滑 Single Jack 直达此底站，坐它上顶即可连刷 ⭐ Keystone (今日压雪) 与 Thaynes 黑道！', tips: '因为是老式双人椅，速度较慢但人少雪好，Keystone 就在它正下方！' },
         { id: 'lift-king-con', name: 'King Con Express', cn: 'King Con 练习缆车', type: 'lift', path: L(N.KING_CON_BASE, N.KING_CON_TOP), labelDy: -7, zone: '老城区', desc: '12/16 King Con 区域 0/28 暂未开放。' },
-        { id: 'lift-mcconkeys', name: "McConkey's Express", cn: '高海拔双黑碗缆车', type: 'lift', expanded: true, path: L(N.MCCONKEYS_BASE, N.MCCONKEYS_TOP), labelDy: -7, zone: '老城区 · 扩展', desc: '今日已开！从 Summit House 经 Mid-Mountain Meadows 切入底站，直上 McConkey\'s Bowl 与 Georgeanna！' },
+        { id: 'lift-pioneer', name: '🏔️ Pioneer Lift', cn: '共享底站 → Pioneer/Thaynes 山脊', type: 'lift', path: L(N.MCCONKEYS_BASE, N.PIONEER_TOP), labelDy: -7, zone: '老城区 · Pioneer', desc: '现已开放！与 McConkey\'s 共享底站 (114m)，顶站距 Thaynes 顶仅 88m！到顶可刷 Comstock/Red Fox → Woodside 🚜、Lucky Boy，或沿 Meadow Road 88m 直接切进 Keystone 🚜！', tips: '💡 绝佳技巧：因为 Single Jack 未压雪，坐 Pioneer 经 Meadow Road 切 Keystone 是最丝滑的压雪路线！' },
+        { id: 'lift-mcconkeys', name: "🏔️ McConkey's Express", cn: '高速六人椅 · 9,990ft 山顶', type: 'lift', path: L(N.MCCONKEYS_BASE, N.MCCONKEYS_TOP), labelDy: -7, zone: '老城区 · McConkey\'s', desc: '现已开放！高速六人椅直冲老城区最高峰，服务压雪风景蓝道 Georgeanna → Woodside 🚜、Powder Monkey 及招牌双黑 McConkey\'s Bowl！' },
         { id: 'lift-town', name: 'Town Lift (主街缆车)', cn: 'Main Street → Bonanza 底', type: 'lift', expanded: true, path: L(N.TOWN_BASE, N.BONANZA_BASE), labelDy: -7, zone: '老城区 · 扩展', desc: '从历史主街 Main Street 直达 Mid-Mtn / Bonanza 底站（12/16 Quit\'N Time 未开）。' },
 
         // --- CROSSOVER LIFTS ---
@@ -460,7 +465,7 @@
         { id: 'trail-quit-n-time', name: "Quit'N Time (去主街)", cn: 'Bonanza 底 → Main St', type: 'gentleBlue', expanded: true, isConnector: true, maxPitch: 17, avgPitch: 11, path: C(N.BONANZA_BASE, 210, 585, 86, 685, N.TOWN_BASE), labelDy: -7, zone: '老城区 · 联通主街', lift: 'Town Lift / Bonanza', desc: '12/16 暂未开放。开放后可直滑历史主街！' },
 
         // Home Run (Full): Summit House -> Bonanza Base -> MV Base!
-        { id: 'trail-home-run-upper', name: 'Home Run 上段 (绿)', cn: 'Summit House → Bonanza 底', type: 'green', maxPitch: 10, avgPitch: 6, path: C(N.SUMMIT_HOUSE, 345, 310, 326, 415, N.BONANZA_BASE), labelDy: -7, zone: '老城区 · 全山贯通', lift: 'Bonanza / Silverlode', desc: '12/16 Homerun (Full) 已压雪开放！从 Summit House 一路缓滑至 Bonanza 底站。' },
+        { id: 'trail-home-run-upper', name: 'Home Run 上段 (绿)', cn: 'Summit House → Bonanza 底', type: 'green', maxPitch: 10, avgPitch: 6, path: C(N.SUMMIT_HOUSE, 382, 320, 355, 415, N.BONANZA_BASE), labelDy: -7, zone: '老城区 · 全山贯通', lift: 'Bonanza / Silverlode', desc: '12/16 Homerun (Full) 已压雪开放！从 Summit House 一路缓滑至 Bonanza 底站。' },
         { id: 'trail-home-run', name: 'Home Run 下段 (3.5mi 绿)', cn: 'Bonanza 底 → 山脚基地', type: 'green', maxPitch: 10, avgPitch: 6, path: C(N.BONANZA_BASE, 326, 610, 304, 712, N.MV_BASE), labelDy: -7, zone: '老城区 · 全山贯通', lift: 'Crescent / Bonanza 汇入', desc: '12/16 Homerun (Lower) 已压雪开放！从半山一路顺滑回老城区山脚！' },
         { id: 'trail-silver-skis', name: 'Lower Silver Skis', cn: 'Home Run 旁压雪入门蓝', type: 'gentleBlue', maxPitch: 16, avgPitch: 11, path: C(N.HOMERUN_UPPER, 396, 628, 372, 716, N.HOMERUN_LOWER), labelDy: 13, zone: '老城区 · 中下段', lift: 'Home Run 分叉并汇回', desc: '12/16 已压雪开放！从 Home Run 分叉练蓝道再自动汇回。' },
 
@@ -475,10 +480,15 @@
         { id: 'trail-claimjumper', name: 'Claimjumper (绿)', cn: 'Summit House 绿道回 Miners Camp', type: 'green', expanded: true, isConnector: true, maxPitch: 10, avgPitch: 7, path: C(N.SUMMIT_HOUSE, 576, 305, 610, 385, N.MINERS_CAMP), labelDy: -7, zone: '老城区 · Silverlode', lift: 'Silverlode Express', desc: '12/16 已压雪开放！从 Summit House 绕行回 Miners Camp 的宽阔绿道兜底路线。' },
         { id: 'trail-assessment', name: 'Assessment', cn: 'Summit House → Miners Camp (压雪)', type: 'steeperBlue', expanded: true, maxPitch: 20, avgPitch: 14, path: C(N.SUMMIT_HOUSE, 554, 275, 588, 370, N.MINERS_CAMP), labelDy: -6, zone: '老城区 · Silverlode', lift: 'Silverlode Express', desc: '12/16 已压雪开放！从 Silverlode 顶出发并汇入 Claimjumper 回 Miners Camp。' },
 
-        // MCCONKEY'S / GEORGEANNA (OSM Verified!)
-        { id: 'trail-mid-mtn-meadows', name: 'Mid-Mtn Meadows', cn: 'Summit House → McConkey\'s 底', type: 'gentleBlue', expanded: true, isConnector: true, maxPitch: 14, avgPitch: 9, path: Q(N.SUMMIT_HOUSE, 300, 232, N.MCCONKEYS_BASE), labelDy: -7, zone: '老城区 · 联通 McConkey\'s', lift: 'Bonanza / Silverlode 顶出发', desc: '12/16 已开放（未压雪），从 Summit House 横切前往 McConkey\'s Express 底站。' },
-        { id: 'trail-mcconkeys-bowl', name: "McConkey's Bowl", cn: '高海拔双黑粉雪碗', type: 'black', expanded: true, maxPitch: 34, avgPitch: 25, path: C(N.MCCONKEYS_TOP, 54, 185, 92, 260, N.MCCONKEYS_BASE), labelDy: -7, zone: '老城区 · McConkey\'s', lift: "McConkey's Express", desc: '12/16 已开放（双黑非压雪），标志性高海拔粉雪碗。' },
-        { id: 'trail-georgeanna', name: 'Georgeanna', cn: 'McConkey\'s 风景压雪蓝', type: 'steeperBlue', expanded: true, maxPitch: 21, avgPitch: 14, path: C(N.MCCONKEYS_TOP, 215, 148, 222, 228, N.MCCONKEYS_BASE), labelDy: -7, zone: '老城区 · McConkey\'s', lift: "McConkey's Express", desc: '12/16 已开放且压雪！从 McConkey\'s 顶沿着壮阔山脊滑回底站，风景极美！' },
+        // PIONEER & MCCONKEY'S POD (100% OSM Verified — Shared Base 114m, Pioneer Top -> Thaynes Top 88m!)
+        { id: 'trail-mid-mtn-meadows', name: 'Mid-Mountain / Meadows', cn: 'Summit House → Pioneer/McConkey\'s 底', type: 'green', isConnector: true, maxPitch: 12, avgPitch: 8, path: Q(N.SUMMIT_HOUSE, 322, 294, N.MCCONKEYS_BASE), labelDy: -7, zone: '老城区 · 联通 Pioneer/McConkey\'s', lift: 'Bonanza / Silverlode 顶出发', desc: '实测 OSM Mid-Mountain (1180m 绿道) 与 Mid-Mountain Meadows (蓝道) 均从 Summit House 顺滑直达 Pioneer / McConkey\'s 共享底站 (88m)！现已开放！', tips: '想刷 Pioneer 或 McConkey\'s，从 Summit House 往左走这条绿道最轻松！' },
+        { id: 'trail-flat-iron', name: 'Flat Iron → Bonanza (绿)', cn: 'Pioneer/McConkey\'s 底 → Bonanza 底', type: 'green', isConnector: true, maxPitch: 11, avgPitch: 7, path: Q(N.MCCONKEYS_BASE, 286, 408, N.BONANZA_BASE), labelDy: 13, zone: '老城区 · Pioneer/McConkey\'s 返程', lift: 'Pioneer / McConkey\'s 底部出发', desc: '实测 OSM Flat Iron 接 Bonanza 绿道（两段均已压雪！），从 Pioneer / McConkey\'s 共享底站一路平缓滑回 Bonanza 底站，无缝衔接 Home Run 回老城区山脚！' },
+        { id: 'trail-meadow-road', name: 'Meadow Road (→ Thaynes/Keystone)', cn: 'Pioneer 顶 → Thaynes 顶 (88m 山脊)', type: 'green', isConnector: true, maxPitch: 10, avgPitch: 6, path: Q(N.PIONEER_TOP, 442, 90, N.THAYNES_TOP), labelDy: -7, zone: '老城区 · Pioneer ↔ Thaynes 联通', lift: 'Pioneer Lift 顶站出发', desc: '实测 OSM Pioneer 顶站距 Thaynes 顶站仅 88m！沿 Meadow Road 平缓横切即可直接进入压雪的 ⭐ Keystone，也可继续顺 Meadow Road 滑回 Summit House！', tips: '🚜 免滑未压雪的 Single Jack！坐 Pioneer 上顶走这条 88m 山脊道就能轻松空降 Keystone！' },
+        { id: 'trail-comstock-woodside', name: 'Comstock → Woodside', cn: 'Pioneer 顶 → 共享底站 (下段压雪)', type: 'gentleBlue', maxPitch: 17, avgPitch: 11, path: C(N.PIONEER_TOP, 285, 225, 250, 298, N.MCCONKEYS_BASE), labelDy: 13, zone: '老城区 · Pioneer', focus: 'Pioneer 主力蓝→绿循环道', lift: 'Pioneer Lift', desc: '实测 OSM Comstock (538m 蓝) 与 Red Fox (473m 蓝) 从 Pioneer 顶站 (0m) 出发，0m 衔接压雪绿道 Woodside (838m) 回到 Pioneer / McConkey\'s 底站！' },
+        { id: 'trail-lucky-boy', name: 'Lucky Boy', cn: 'Pioneer/Thaynes 顶 → 共享底站', type: 'steeperBlue', expanded: true, maxPitch: 20, avgPitch: 14, path: C(N.PIONEER_TOP, 240, 175, 212, 255, N.MCCONKEYS_BASE), labelDy: -7, zone: '老城区 · Pioneer', lift: 'Pioneer Lift', desc: '实测 OSM 863m 中级蓝道，从 Pioneer / Thaynes 山脊直降回 Pioneer / McConkey\'s 底站（开放未压雪，雪感自然）。' },
+        { id: 'trail-georgeanna', name: 'Georgeanna → Woodside', cn: 'McConkey\'s 风景压雪蓝→绿', type: 'steeperBlue', maxPitch: 20, avgPitch: 13, path: C(N.MCCONKEYS_TOP, 168, 152, 196, 232, N.MCCONKEYS_BASE), labelDy: -7, zone: '老城区 · McConkey\'s', focus: '高海拔山脊风景压雪巡航', lift: "McConkey's Express", desc: '已开放且全程压雪！从 9,990ft 的 McConkey\'s 山顶沿开阔山脊蜿蜒而下（OSM 标注约 1.8km），0m 汇入压雪绿道 Woodside 回到 McConkey\'s / Pioneer 底站！' },
+        { id: 'trail-powder-monkey', name: 'Powder Monkey', cn: 'McConkey\'s 中陡非压雪蓝', type: 'steeperBlue', expanded: true, maxPitch: 22, avgPitch: 15, path: C(N.MCCONKEYS_TOP, 70, 218, 108, 294, N.MCCONKEYS_BASE), labelDy: -7, zone: '老城区 · McConkey\'s', lift: "McConkey's Express", desc: '实测 OSM 1055m 蓝道，承接 McConkey\'s Bowl 下段直达 McConkey\'s 底站 (17m)，开放但未压雪。' },
+        { id: 'trail-mcconkeys-bowl', name: "McConkey's Bowl", cn: '高海拔双黑粉雪碗', type: 'black', expanded: true, maxPitch: 34, avgPitch: 25, path: C(N.MCCONKEYS_TOP, 38, 198, 62, 286, N.MCCONKEYS_BASE), labelDy: -7, zone: '老城区 · McConkey\'s', lift: "McConkey's Express", desc: '已开放（双黑非压雪），标志性高海拔粉雪碗，下段 0m 衔接 Powder Monkey 回到 McConkey\'s 底站。' },
 
         // KING CON POD (OSM Verified: King Con Run goes King Con Top -> Miners Camp!)
         { id: 'trail-king-con-run', name: 'King Con Run', cn: 'King Con 顶 → Miners Camp', type: 'gentleBlue', maxPitch: 16, avgPitch: 11, path: C(N.KING_CON_TOP, 545, 405, 578, 438, N.MINERS_CAMP), labelDy: -6, zone: '老城区 · King Con', lift: 'King Con Express', desc: '12/16 King Con 区域 0/28 暂未开放。' },
@@ -524,24 +534,46 @@
     };
 
     const GUIDED_ROUTES = {
+      pioneerMcConkey: {
+        title: "🏔️ Pioneer + McConkey's 新开联动循环",
+        subtitle: 'Summit House → Mid-Mountain → 共享底站 → Georgeanna 🚜 / Pioneer → Keystone 🚜 → Flat Iron 回山脚',
+        focusZone: 'mv',
+        callout: '🎉 Pioneer 与 McConkey\'s 现已双双开放！两缆车共享底站（相距 114m），先刷 9,990ft 山顶压雪蓝道 Georgeanna → Woodside 🚜，再坐 Pioneer 经 88m 山脊 Meadow Road 免颠簸空降 Keystone 🚜！',
+        highlightIds: ['hub-mv-base', 'lift-crescent', 'hub-bonanza-base', 'lift-bonanza', 'hub-summit-house', 'trail-mid-mtn-meadows', 'hub-pioneer-mcconkeys', 'lift-mcconkeys', 'trail-georgeanna', 'lift-pioneer', 'trail-comstock-woodside', 'trail-meadow-road', 'trail-keystone', 'trail-flat-iron', 'trail-home-run'],
+        flowSpecs: [
+          { id: 'lift-bonanza', dir: 'forward' }, { id: 'trail-mid-mtn-meadows', dir: 'forward' },
+          { id: 'lift-mcconkeys', dir: 'forward' }, { id: 'trail-georgeanna', dir: 'forward' },
+          { id: 'lift-pioneer', dir: 'forward' }, { id: 'trail-meadow-road', dir: 'forward' },
+          { id: 'trail-flat-iron', dir: 'forward' }
+        ],
+        stepBadges: [{ n: 1, x: 392, y: 368 }, { n: 2, x: 316, y: 292 }, { n: 3, x: 140, y: 235 }, { n: 4, x: 262, y: 230 }, { n: 5, x: 442, y: 96 }, { n: 6, x: 280, y: 416 }],
+        steps: [
+          { mode: '上山', text: '老城区坐 Crescent → Bonanza Express 直达 Summit House（或从 Miners Camp 坐 Silverlode）' },
+          { mode: '绿道', text: '往左滑 Mid-Mountain 绿道轻松直达 Pioneer / McConkey\'s 共享底站' },
+          { mode: '压雪蓝', text: '坐 McConkey\'s 高速六人椅登顶 9,990ft，刷压雪风景道 Georgeanna → Woodside 🚜 回到共享底站！' },
+          { mode: 'Pioneer', text: '换乘 Pioneer Lift 上顶：可刷 Comstock → Woodside 🚜 循环，或直接沿 88m 平缓山脊 Meadow Road 空降压雪的 ⭐ Keystone 🚜！' },
+          { mode: '回山脚', text: '从共享底站滑全程压雪绿道 Flat Iron → Bonanza 🚜 到 Bonanza 底，无缝接 Home Run 下段 🚜 一路滑回山脚！' }
+        ]
+      },
       keystone: {
-        title: '⭐ 老城区 Thaynes 刷 Keystone (OSM 实测路线)',
-        subtitle: 'Crescent → Bonanza → Summit House → Single Jack → Thaynes Lift → Keystone 🚜',
+        title: '⭐ 老城区 Thaynes 刷 Keystone (OSM 实测双路线)',
+        subtitle: '方式① Pioneer → Meadow Road 88m 丝滑切入 ｜ 方式② Summit House → Single Jack → Thaynes 椅',
         requiresExpanded: true,
         focusZone: 'mv',
-        callout: '🧭 真实走法纠正：Keystone 是在 Thaynes 双人椅上（不是 Silverlode）！先坐 Bonanza 或 Silverlode 上 Summit House → 滑 Single Jack 到 Thaynes 底站 → 坐 Thaynes Lift 即可连刷今日压雪的 Keystone！',
-        highlightIds: ['hub-mv-base', 'lift-crescent', 'hub-bonanza-base', 'lift-bonanza', 'hub-summit-house', 'trail-single-jack', 'hub-thaynes-base', 'lift-thaynes', 'trail-keystone', 'trail-thaynes-canyon', 'hub-miners-camp', 'lift-silverlode', 'trail-mels-alley', 'trail-home-run-upper', 'trail-home-run'],
+        callout: '🧭 两种真实走法：现在 Pioneer Lift 也开了！① 想全程压雪：Summit House → Mid-Mountain → Pioneer Lift → 88m Meadow Road 直入 Keystone 🚜；② 常规走法：Summit House → Single Jack (未压雪) → Thaynes 双人椅连刷 Keystone 🚜！',
+        highlightIds: ['hub-mv-base', 'lift-crescent', 'hub-bonanza-base', 'lift-bonanza', 'hub-summit-house', 'trail-mid-mtn-meadows', 'hub-pioneer-mcconkeys', 'lift-pioneer', 'trail-meadow-road', 'trail-single-jack', 'hub-thaynes-base', 'lift-thaynes', 'trail-keystone', 'trail-thaynes-canyon', 'hub-miners-camp', 'lift-silverlode', 'trail-mels-alley', 'trail-home-run-upper', 'trail-home-run'],
         flowSpecs: [
           { id: 'lift-crescent', dir: 'forward' }, { id: 'lift-bonanza', dir: 'forward' },
           { id: 'trail-single-jack', dir: 'forward' }, { id: 'lift-thaynes', dir: 'forward' },
-          { id: 'trail-keystone', dir: 'forward' }, { id: 'trail-thaynes-canyon', dir: 'forward' }
+          { id: 'trail-keystone', dir: 'forward' }, { id: 'trail-thaynes-canyon', dir: 'forward' },
+          { id: 'lift-pioneer', dir: 'forward' }, { id: 'trail-meadow-road', dir: 'forward' }
         ],
-        stepBadges: [{ n: 1, x: 318, y: 655 }, { n: 2, x: 392, y: 362 }, { n: 3, x: 518, y: 232 }, { n: 4, x: 572, y: 185 }, { n: 5, x: 626, y: 185 }, { n: 6, x: 636, y: 365 }],
+        stepBadges: [{ n: 1, x: 318, y: 655 }, { n: 2, x: 392, y: 368 }, { n: 3, x: 518, y: 235 }, { n: 4, x: 572, y: 188 }, { n: 5, x: 626, y: 188 }, { n: 6, x: 636, y: 368 }],
         steps: [
           { mode: '公交', text: '从华尔道夫坐免费 101 路公交（10 分钟）直达 Mountain Village 老城区基地' },
           { mode: '缆车', text: '坐 Crescent Express → Bonanza Express 上到 Summit House（或从 Miners Camp 坐 Silverlode）' },
-          { mode: '蓝道', text: '从 Summit House 滑 Single Jack (今日未压雪) 直接进入 Thaynes Lift 底站' },
-          { mode: '缆车', text: '坐 ⭐ Thaynes 双人椅上顶，顺手就能无限连刷今日压雪的 ⭐ Keystone (max 16° · 🚜压雪)！' },
+          { mode: '切入', text: '方式①（免雪包推荐）：滑 Mid-Mountain 坐 Pioneer Lift 经 88m Meadow Road 空降 Keystone！方式②：直接从 Summit House 滑 Single Jack 到 Thaynes 底站' },
+          { mode: '压雪蓝', text: '坐 ⭐ Thaynes 双人椅上顶，即可无限连刷今日压雪的 ⭐ Keystone (max 16° · 🚜压雪)！' },
           { mode: '返程', text: '刷完顺 Thaynes Canyon 滑出到 Miners Camp，可接 Silverlode 刷压雪的 Mel\'s Alley / Assessment，最后走 Home Run (压雪绿道) 滑回山脚！' }
         ]
       },
@@ -635,7 +667,7 @@
     const LIVE_DEC16_STATUSES = {
       'lift-first-time': 'open', 'lift-payday': 'open', 'lift-crescent': 'open',
       'lift-bonanza': 'open', 'lift-silverlode': 'open', 'lift-motherlode': 'open',
-      'lift-thaynes': 'open', 'lift-mcconkeys': 'open', 'lift-king-con': 'closed', 'lift-town': 'closed',
+      'lift-thaynes': 'open', 'lift-pioneer': 'open', 'lift-mcconkeys': 'open', 'lift-king-con': 'closed', 'lift-town': 'closed',
       'lift-timberline': 'closed', 'lift-iron-mountain': 'closed', 'lift-dreamcatcher': 'closed',
       'transfer-quicksilver': 'closed', 'transfer-chrome-alley': 'closed',
       'transfer-ski-to-tombstone': 'closed', 'transfer-bus': 'open',
@@ -648,8 +680,9 @@
       'trail-silver-skis': 'open', 'trail-payday-to-bonanza': 'open',
       'trail-keystone': 'open', 'trail-single-jack': 'open', 'trail-thaynes-canyon': 'open',
       'trail-mels-alley': 'open', 'trail-parleys-park': 'open', 'trail-claimjumper': 'open',
-      'trail-assessment': 'open', 'trail-mid-mtn-meadows': 'open',
-      'trail-mcconkeys-bowl': 'open', 'trail-georgeanna': 'open',
+      'trail-assessment': 'open', 'trail-mid-mtn-meadows': 'open', 'trail-flat-iron': 'open',
+      'trail-meadow-road': 'open', 'trail-comstock-woodside': 'open', 'trail-lucky-boy': 'open',
+      'trail-mcconkeys-bowl': 'open', 'trail-powder-monkey': 'open', 'trail-georgeanna': 'open',
       'trail-kings-crown': 'closed', 'trail-payday': 'closed', 'trail-king-con-run': 'closed',
       'trail-broadway': 'closed', 'trail-drift': 'closed', 'trail-quit-n-time': 'closed',
 
@@ -668,8 +701,9 @@
       'trail-silver-skis': true, 'trail-payday-to-bonanza': true,
       'trail-keystone': true, 'trail-single-jack': false, 'trail-thaynes-canyon': false,
       'trail-mels-alley': true, 'trail-parleys-park': false, 'trail-claimjumper': true,
-      'trail-assessment': true, 'trail-mid-mtn-meadows': false,
-      'trail-mcconkeys-bowl': false, 'trail-georgeanna': true,
+      'trail-assessment': true, 'trail-mid-mtn-meadows': false, 'trail-flat-iron': true,
+      'trail-meadow-road': true, 'trail-comstock-woodside': true, 'trail-lucky-boy': false,
+      'trail-mcconkeys-bowl': false, 'trail-powder-monkey': false, 'trail-georgeanna': true,
       'trail-chicane': true, 'trail-red-pine-road': true, 'trail-another-world': true,
       'trail-silver-spur': false, 'trail-upper-crowning': true,
       'trail-9990-chutes': false, 'trail-rhapsody-south-fork': false,
@@ -677,7 +711,7 @@
     };
 
     const ALL_OPEN_PRESET = Object.fromEntries(Object.keys(LIVE_DEC16_STATUSES).map(k => [k, 'open']));
-    const STORAGE_KEY = 'pc_mobile_map_osm_verified_v6';
+    const STORAGE_KEY = 'pc_mobile_map_osm_verified_v7';
 
     const state = {
       layers: { green: true, gentleBlue: true, steeperBlue: true, black: true, lift: true, transfer: true },
@@ -1110,7 +1144,12 @@
       [/^claimjumper$/i, 'trail-claimjumper'],
       [/^assessment$/i, 'trail-assessment'],
       [/^georgeanna$/i, 'trail-georgeanna'],
-      [/^mid-mountain meadows$/i, 'trail-mid-mtn-meadows'],
+      [/^mid-mountain( meadows)?$/i, 'trail-mid-mtn-meadows'],
+      [/^flat iron$|^bonanza$/i, 'trail-flat-iron'],
+      [/^meadow road$/i, 'trail-meadow-road'],
+      [/^comstock$|^red fox$|^woodside$/i, 'trail-comstock-woodside'],
+      [/^lucky boy$/i, 'trail-lucky-boy'],
+      [/^powder monkey$/i, 'trail-powder-monkey'],
       [/^bonanza access$/i, 'trail-payday-to-bonanza'],
       [/^mcconkey'?s bowl$/i, 'trail-mcconkeys-bowl'],
       [/^king'?s crown$/i, 'trail-kings-crown'],
@@ -1150,7 +1189,7 @@
       [/^iron mountain/i, 'lift-iron-mountain'], [/^quicksilver/i, 'transfer-quicksilver'], [/^first time/i, 'lift-first-time'],
       [/^payday/i, 'lift-payday'], [/^king con/i, 'lift-king-con'], [/^silverlode/i, 'lift-silverlode'],
       [/^thaynes/i, 'lift-thaynes'], [/^town lift/i, 'lift-town'], [/^crescent/i, 'lift-crescent'],
-      [/^bonanza/i, 'lift-bonanza'], [/^motherlode/i, 'lift-motherlode'], [/^mcconkey/i, 'lift-mcconkeys'],
+      [/^bonanza/i, 'lift-bonanza'], [/^motherlode/i, 'lift-motherlode'], [/^pioneer/i, 'lift-pioneer'], [/^mcconkey/i, 'lift-mcconkeys'],
       [/^dream(scape|catcher)/i, 'lift-dreamcatcher'], [/^peak 5/i, 'lift-peak5'], [/^sun peak/i, 'lift-sun-peak'], [/^9990/i, 'lift-9990']
     ];
 
@@ -1169,7 +1208,9 @@
         });
         const areaHas = (kw) => Object.entries(areaOpen).some(([k, v]) => k.includes(kw) && v > 0);
         state.statuses['lift-bonanza'] = areaHas('bonanza') ? 'open' : 'closed';
+        state.statuses['lift-pioneer'] = areaHas('pioneer') ? 'open' : 'closed';
         state.statuses['lift-mcconkeys'] = areaHas('mcconkey') ? 'open' : 'closed';
+        if (areaHas('pioneer') || areaHas('thaynes')) { state.statuses['trail-meadow-road'] = 'open'; state.groomed['trail-meadow-road'] = true; }
         state.statuses['lift-silverlode'] = areaHas('silverlode') ? 'open' : 'closed';
         state.statuses['lift-motherlode'] = areaHas('motherlode') ? 'open' : 'closed';
         state.statuses['lift-thaynes'] = areaHas('thaynes') ? 'open' : 'closed';
@@ -1225,8 +1266,9 @@
           { liftId: 'lift-thaynes', trailIds: ['trail-keystone', 'trail-single-jack', 'trail-thaynes-canyon'] },
           { liftId: 'lift-silverlode', trailIds: ['trail-mels-alley', 'trail-claimjumper', 'trail-assessment', 'trail-parleys-park'] },
           { liftId: 'lift-motherlode', trailIds: [] },
-          { liftId: 'lift-bonanza', trailIds: ['trail-home-run-upper', 'trail-home-run', 'trail-silver-skis', 'trail-mid-mtn-meadows'] },
-          { liftId: 'lift-mcconkeys', trailIds: ['trail-georgeanna', 'trail-mcconkeys-bowl'] },
+          { liftId: 'lift-bonanza', trailIds: ['trail-home-run-upper', 'trail-home-run', 'trail-silver-skis', 'trail-mid-mtn-meadows', 'trail-flat-iron'] },
+          { liftId: 'lift-pioneer', trailIds: ['trail-comstock-woodside', 'trail-meadow-road', 'trail-lucky-boy'] },
+          { liftId: 'lift-mcconkeys', trailIds: ['trail-georgeanna', 'trail-powder-monkey', 'trail-mcconkeys-bowl'] },
           { liftId: 'lift-crescent', trailIds: [] },
           { liftId: 'lift-payday', trailIds: ['trail-payday-to-bonanza', 'trail-kings-crown', 'trail-payday'] },
           { liftId: 'lift-first-time', trailIds: ['trail-first-time'] },
