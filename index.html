@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Park City 导引图" />
   <meta name="theme-color" content="#F4F8FB" />
-  <title>Park City 滑雪导引图 · 12/16 实况 · Keystone & 坡度热力</title>
+  <title>Park City 滑雪导引图 · 真实缆车拓扑 (OSM 校准)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -42,7 +42,7 @@
     .route-glow { filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.88)); }
 
     .path-label-text {
-      font-size: 11px;
+      font-size: 10.8px;
       font-weight: 700;
       paint-order: stroke;
       stroke: #F4F8FB;
@@ -52,13 +52,13 @@
       user-select: none;
       pointer-events: none;
     }
-    .path-label-lift { font-size: 10.5px; font-weight: 700; }
-    .path-label-transfer { font-size: 11.5px; font-weight: 800; }
-    .path-label-expanded { font-size: 10px; font-weight: 700; }
+    .path-label-lift { font-size: 10.2px; font-weight: 700; }
+    .path-label-transfer { font-size: 11.2px; font-weight: 800; }
+    .path-label-expanded { font-size: 9.8px; font-weight: 700; }
 
     .hub-pill-bg { fill: #FFFFFF; fill-opacity: 0.96; stroke: #CBD5E1; stroke-width: 1.3; rx: 9; ry: 9; }
-    .hub-pill-title { font-size: 11.5px; font-weight: 800; fill: #0F172A; user-select: none; pointer-events: none; }
-    .hub-pill-sub { font-size: 10px; font-weight: 600; fill: #64748B; user-select: none; pointer-events: none; }
+    .hub-pill-title { font-size: 11px; font-weight: 800; fill: #0F172A; user-select: none; pointer-events: none; }
+    .hub-pill-sub { font-size: 9.6px; font-weight: 600; fill: #64748B; user-select: none; pointer-events: none; }
 
     .drawer-panel { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; }
     .drawer-closed { transform: translateY(110%); opacity: 0; pointer-events: none; }
@@ -69,18 +69,18 @@
 
   <!-- Top Header -->
   <header class="z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-3 py-2 shrink-0">
-    <div class="max-w-[1640px] mx-auto flex flex-col gap-1.5">
+    <div class="max-w-[1660px] mx-auto flex flex-col gap-1.5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-extrabold text-xs shrink-0">PC</div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 class="text-sm font-extrabold text-slate-900 truncate">Park City 导引图</h1>
-              <span class="hidden lg:inline px-1.5 py-0.5 rounded bg-slate-100 text-[11px] font-bold text-slate-600">左: 老城区 · 右: Canyons</span>
+              <span class="hidden lg:inline px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">OSM 实测拓扑校准</span>
             </div>
             <div class="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium truncate">
               <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-              <span id="liveSummaryText" class="truncate">12/16 实况 · 99/349 雪道 · 21/44 缆车</span>
+              <span id="liveSummaryText" class="truncate">12/16 官网实况 · 99/349 雪道 · 21/44 缆车</span>
             </div>
           </div>
         </div>
@@ -94,7 +94,7 @@
           </button>
           <button id="mobileFilterBtn" class="md:hidden px-2 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">🎛️</button>
           <button id="desktopStatusBtn" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-xs font-bold text-amber-800 hover:bg-amber-100">
-            ❄️ 实时开关 / 导入 JSON
+            ❄️ 实时开关 / JSON
           </button>
         </div>
       </div>
@@ -124,10 +124,10 @@
       <!-- Desktop Guided Routes -->
       <div class="hidden md:flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
         <span class="text-[11px] font-bold text-slate-400 shrink-0 mr-1">今日推荐路线:</span>
-        <button data-route="keystone" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold border border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100">⭐ 刷 Keystone 压雪蓝 (推荐)</button>
-        <button data-route="warmup" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">✨ Canyons 热身 (Kokopelli)</button>
-        <button data-route="tombstone" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">⛷️ Tombstone 压雪双蓝</button>
-        <button data-route="busTransfer" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">🚌 101公交穿梭 (今日跨山必选)</button>
+        <button data-route="keystone" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold border border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100">⭐ Thaynes 刷 Keystone (推荐)</button>
+        <button data-route="warmup" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">✨ Canyons 热身 (Kokopelli/Mainline)</button>
+        <button data-route="tombstone" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">⛷️ Tombstone & Peak 5</button>
+        <button data-route="busTransfer" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">🚌 101公交穿梭 (今日跨区必选)</button>
         <button data-route="skiToMV" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">🚠 翻山: 右→左</button>
         <button data-route="skiToCanyons" class="route-chip shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">🎿 翻山: 左→右</button>
         <button id="clearRouteBtnDesktop" class="clear-route-btn hidden shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-700 border border-rose-300">✕ 退出路线</button>
@@ -161,7 +161,6 @@
         <button class="clear-route-btn px-2.5 py-1 rounded-lg bg-rose-500 text-white text-xs font-bold shrink-0">退出</button>
       </div>
 
-      <!-- Compact Slope Heat Legend -->
       <div id="slopeLegendBar" class="hidden absolute top-2.5 md:top-3 left-2.5 md:left-3 z-20 bg-white/95 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-slate-200 shadow-sm text-[11px] text-slate-700 max-w-[calc(100%-1.25rem)]">
         <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-bold">
           <span class="text-slate-900">📐 Max坡度:</span>
@@ -182,7 +181,7 @@
         </div>
       </div>
 
-      <svg id="trailSvg" class="w-full h-full block" viewBox="0 0 1580 940" preserveAspectRatio="xMidYMid meet">
+      <svg id="trailSvg" class="w-full h-full block" viewBox="0 0 1620 960" preserveAspectRatio="xMidYMid meet">
         <defs id="svgDefs">
           <marker id="arrow-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A" /></marker>
           <marker id="arrow-gentle" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0284C7" /></marker>
@@ -201,35 +200,35 @@
 
         <g id="viewport">
           <g id="bg-terrain" pointer-events="none">
-            <rect x="20" y="20" width="645" height="895" rx="24" fill="#EEF5F9" fill-opacity="0.72" stroke="#DDE8F2" stroke-width="1.5" />
-            <rect x="678" y="95" width="214" height="700" rx="20" fill="#FEF9EE" fill-opacity="0.65" stroke="#FDE68A" stroke-dasharray="6 6" stroke-width="1.5" />
-            <rect x="905" y="20" width="655" height="895" rx="24" fill="#EDF4FA" fill-opacity="0.72" stroke="#DDE8F2" stroke-width="1.5" />
+            <rect x="20" y="20" width="670" height="915" rx="24" fill="#EEF5F9" fill-opacity="0.72" stroke="#DDE8F2" stroke-width="1.5" />
+            <rect x="702" y="95" width="212" height="715" rx="20" fill="#FEF9EE" fill-opacity="0.65" stroke="#FDE68A" stroke-dasharray="6 6" stroke-width="1.5" />
+            <rect x="926" y="20" width="674" height="915" rx="24" fill="#EDF4FA" fill-opacity="0.72" stroke="#DDE8F2" stroke-width="1.5" />
 
-            <path d="M 30 310 L 145 125 L 330 165 L 495 105 L 655 270 L 655 380 L 30 380 Z" fill="#E2EDF7" fill-opacity="0.55" />
-            <path d="M 915 310 L 1015 145 L 1140 195 L 1275 88 L 1435 140 L 1548 280 L 1548 380 L 915 380 Z" fill="#E2EDF7" fill-opacity="0.55" />
+            <path d="M 30 315 L 150 115 L 365 135 L 555 95 L 680 265 L 680 385 L 30 385 Z" fill="#E2EDF7" fill-opacity="0.55" />
+            <path d="M 936 315 L 1065 110 L 1220 155 L 1365 130 L 1585 265 L 1585 385 L 936 385 Z" fill="#E2EDF7" fill-opacity="0.55" />
 
-            <path d="M 35 440 Q 245 390 445 430 T 655 420" fill="none" stroke="#CBD5E1" stroke-width="1" stroke-opacity="0.6" />
-            <path d="M 35 600 Q 265 550 465 595 T 655 575" fill="none" stroke="#CBD5E1" stroke-width="1" stroke-opacity="0.5" />
-            <path d="M 915 445 Q 1110 395 1300 435 T 1548 425" fill="none" stroke="#CBD5E1" stroke-width="1" stroke-opacity="0.6" />
-            <path d="M 915 600 Q 1130 550 1320 590 T 1548 570" fill="none" stroke="#CBD5E1" stroke-width="1" stroke-opacity="0.5" />
+            <path d="M 35 450 Q 250 400 465 440 T 680 430" fill="none" stroke="#CBD5E1" stroke-width="1" stroke-opacity="0.6" />
+            <path d="M 35 615 Q 270 565 480 610 T 680 590" fill="none" stroke="#CBD5E1" stroke-width="1" stroke-opacity="0.5" />
+            <path d="M 936 450 Q 1140 400 1340 440 T 1585 430" fill="none" stroke="#CBD5E1" stroke-width="1" stroke-opacity="0.6" />
+            <path d="M 936 615 Q 1160 565 1360 605 T 1585 585" fill="none" stroke="#CBD5E1" stroke-width="1" stroke-opacity="0.5" />
 
-            <text x="38" y="116" font-size="11.5" font-weight="700" fill="#94A3B8">▲ 山顶 PEAKS</text>
-            <text x="38" y="458" font-size="11.5" font-weight="700" fill="#94A3B8">◆ 半山 MID-MTN</text>
-            <text x="38" y="768" font-size="11.5" font-weight="700" fill="#94A3B8">▼ 山脚 BASE</text>
+            <text x="38" y="114" font-size="11.5" font-weight="700" fill="#94A3B8">▲ 山顶 PEAKS</text>
+            <text x="38" y="468" font-size="11.5" font-weight="700" fill="#94A3B8">◆ 半山 MID-MTN</text>
+            <text x="38" y="782" font-size="11.5" font-weight="700" fill="#94A3B8">▼ 山脚 BASE</text>
 
-            <text x="342" y="52" text-anchor="middle" font-size="17" font-weight="800" fill="#0F172A">← MOUNTAIN VILLAGE 侧（Park City 老城区）</text>
-            <text x="342" y="73" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748B">12/16 实况: Keystone / Assessment / Home Run / Silver Skis 已压雪 · King Con 未开</text>
+            <text x="355" y="52" text-anchor="middle" font-size="17" font-weight="800" fill="#0F172A">← MOUNTAIN VILLAGE 侧（Park City 老城区）</text>
+            <text x="355" y="73" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748B">Summit House 汇聚 Bonanza/Silverlode/Motherlode · Keystone & Single Jack 在 Thaynes</text>
 
-            <text x="1232" y="52" text-anchor="middle" font-size="17" font-weight="800" fill="#0F172A">CANYONS VILLAGE 侧（住处直达） →</text>
-            <text x="1232" y="73" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748B">12/16 实况: Kokopelli / Mainline / Red Pine Rd / Another World 已压雪 · Snow Dancer 未开</text>
+            <text x="1263" y="52" text-anchor="middle" font-size="17" font-weight="800" fill="#0F172A">CANYONS VILLAGE 侧（住处直达） →</text>
+            <text x="1263" y="73" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748B">Tombstone → Silver Spur 进 Peak 5/9990 · Red Pine Road 回 Red Pine Lodge</text>
 
-            <text x="785" y="122" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">双向翻山走廊</text>
-            <text x="785" y="139" text-anchor="middle" font-size="11" font-weight="700" fill="#DC2626">12/16 Iron Mtn 未开 · 改走 101 公交</text>
-            <rect x="689" y="148" width="192" height="72" rx="10" fill="#FFFFFF" fill-opacity="0.92" stroke="#FCD34D" stroke-width="1.2" />
-            <text x="785" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="#0F766E">左→右: 老城区去 Canyons</text>
-            <text x="785" y="182" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">直接坐缆车 → 出站直滑</text>
-            <text x="785" y="199" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">右→左: Canyons 去老城区</text>
-            <text x="785" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">先坐 Timberline+Iron Mtn</text>
+            <text x="808" y="122" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">双向翻山走廊</text>
+            <text x="808" y="139" text-anchor="middle" font-size="11" font-weight="700" fill="#DC2626">12/16 Iron Mtn 未开 · 走 101 公交</text>
+            <rect x="712" y="148" width="192" height="72" rx="10" fill="#FFFFFF" fill-opacity="0.92" stroke="#FCD34D" stroke-width="1.2" />
+            <text x="808" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="#0F766E">左→右: 老城区去 Canyons</text>
+            <text x="808" y="182" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">Miners Camp 坐缆车→出站直滑</text>
+            <text x="808" y="199" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">右→左: Canyons 去老城区</text>
+            <text x="808" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">先坐 Timberline+Iron Mtn</text>
           </g>
 
           <g id="layer-trails"></g>
@@ -262,11 +261,11 @@
     <!-- TAB 2 (MOBILE): ROUTES -->
     <section id="tab-routes" class="hidden md:hidden w-full h-full overflow-y-auto px-3.5 py-4 space-y-3 bg-[#F4F8FB]">
       <div class="bg-gradient-to-br from-sky-50 to-emerald-50 border border-sky-200 rounded-2xl p-3.5 space-y-1.5 shadow-xs">
-        <div class="text-xs font-extrabold text-sky-900">📅 12/16 实况速报（99/349 雪道 · 21/44 缆车）</div>
+        <div class="text-xs font-extrabold text-sky-900">📅 12/16 实况速报（OSM 真实拓扑校准）</div>
         <ul class="text-xs text-slate-700 space-y-1 leading-relaxed list-disc pl-4">
-          <li><strong>老城区必刷压雪宽蓝</strong>：<strong>Keystone 🚜</strong>、Mel's Alley 🚜、Assessment / Georgeanna 🚜、Lower Silver Skis 🚜（注意 King Con 区域今日未开）</li>
-          <li><strong>Canyons 今日压雪推荐</strong>：<strong>Kokopelli 🚜</strong>、Mainline 🚜、High Meadow 绿道 🚜、Chicane 🚜、Red Pine Road 🚜、Another World 🚜（<strong>Snow Dancer 与 Doc's Run 今日未开</strong>）</li>
-          <li><strong>两侧穿梭</strong>：Iron Mountain 今日 0/20 未开，跨区请坐<strong>免费 101 路公交</strong>！</li>
+          <li><strong>Keystone 真实走法</strong>：老城区坐 Bonanza / Silverlode 到 <strong>Summit House</strong> → 滑 Single Jack 到 <strong>Thaynes 底</strong> → 坐 <strong>Thaynes Lift</strong> 上顶刷 <strong>Keystone 🚜</strong>！</li>
+          <li><strong>Canyons 真实接驳</strong>：Tombstone 顶滑 <strong>Red Pine Road 🚜</strong> 回 Red Pine；滑 <strong>Another World 🚜</strong> 回 Tombstone 底；滑 <strong>Silver Spur</strong> 进 <strong>Peak 5 / 9990 共享底站</strong>！</li>
+          <li><strong>跨区</strong>：Iron Mountain 今日 0/20 未开，请坐<strong>免费 101 路公交</strong>。</li>
         </ul>
       </div>
       <div class="text-xs font-extrabold text-slate-500 px-1">点击路线，自动跳转地图并高亮方向：</div>
@@ -294,8 +293,8 @@
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">实时雪道开放 / 压雪状态管理</h3>
-          <p class="text-xs text-slate-500 mt-0.5">已同步 2026-12-16 官网实时数据（支持粘贴任意一日 JSON 一键更新）</p>
+          <h3 class="text-base font-extrabold text-slate-900">实时缆车 / 雪道开放与压雪状态（按真实缆车分组）</h3>
+          <p class="text-xs text-slate-500 mt-0.5">已按 OpenStreetMap 实测拓扑校准，同步 12/16 官网实时数据</p>
         </div>
         <button id="closeStatusModalBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
       </div>
@@ -315,44 +314,72 @@
 
     /**
      * =========================================================================
-     * SHARED TOPOLOGY NODES (Every trail, lift & transfer snaps to exact nodes!)
+     * 100% OSM GPS-VERIFIED SHARED TOPOLOGY NODES
+     *
+     * Key Real-World Park City Fixes verified via OSM GPS:
+     * 1. SUMMIT_HOUSE = shared top of Bonanza, Silverlode, AND Motherlode!
+     * 2. THAYNES_BASE <-> THAYNES_TOP:
+     *    - Single Jack drops from SUMMIT_HOUSE -> THAYNES_BASE (0m!)
+     *    - Thaynes Lift runs THAYNES_BASE -> THAYNES_TOP
+     *    - Keystone runs THAYNES_TOP (21m!) -> THAYNES_BASE!
+     *    - Thaynes Canyon runs THAYNES_BASE -> MOTHERLODE_BASE / MINERS_CAMP!
+     * 3. Parley's Park, Mel's Alley, Claimjumper, Assessment all run SUMMIT_HOUSE -> MINERS_CAMP!
+     * 4. Home Run runs SUMMIT_HOUSE -> BONANZA_BASE -> MV_BASE!
+     * 5. Crescent Express & Town Lift both arrive at BONANZA_BASE!
+     * 6. PEAK5_9990_BASE = shared base of Peak 5 AND 9990 Express (90m apart!)
+     *    - Silver Spur runs TOMBSTONE_TOP -> PEAK5_9990_BASE!
+     *    - Upper Crowning Glory runs PEAK5_TOP -> PEAK5_9990_BASE!
+     *    - Red Pine Chutes runs PEAK_9990_TOP -> PEAK5_9990_BASE!
+     *    - Rhapsody -> South Fork runs PEAK5_9990_BASE -> TOMBSTONE_BASE!
+     * 7. Red Pine Road runs TOMBSTONE_TOP -> RED_PINE (59m!), Another World -> TOMBSTONE_BASE (0m!)
+     * 8. Copperhead runs IRON_MTN_TOP -> IRON_MTN_BASE (0m!); Harmony runs DREAMSCAPE_BASE -> IRON_MTN_BASE!
+     * 9. Over and Out runs TOMBSTONE_BASE -> OVER_OUT_TOP; Raptor Way & Retreat -> CANYONS_BASE!
      * =========================================================================
      */
     const N = {
-      TOWN_BASE:       { x: 92,  y: 820 },
-      FIRST_TIME_TOP:  { x: 145, y: 632 },
-      MV_BASE:         { x: 295, y: 790 },
-      BONANZA_BASE:    { x: 205, y: 472 },
-      PAYDAY_TOP:      { x: 278, y: 372 },
-      BONANZA_TOP:     { x: 205, y: 205 },
-      MCCONKEYS_TOP:   { x: 112, y: 112 },
-      KING_CON_BASE:   { x: 425, y: 518 },
-      KING_CON_TOP:    { x: 382, y: 192 },
-      MOTHERLODE_TOP:  { x: 492, y: 122 },
-      MINERS_CAMP:     { x: 582, y: 442 },
-      SILVERLODE_TOP:  { x: 608, y: 164 },
-      HOMERUN_UPPER:   { x: 524, y: 524 },
-      HOMERUN_LOWER:   { x: 366, y: 720 },
+      // --- LEFT: MOUNTAIN VILLAGE ---
+      TOWN_BASE:       { x: 86,  y: 830 },
+      FIRST_TIME_TOP:  { x: 148, y: 650 },
+      MV_BASE:         { x: 278, y: 805 },
+      PAYDAY_TOP:      { x: 242, y: 470 },
+      BONANZA_BASE:    { x: 355, y: 505 }, // Crescent Top + Town Lift Top + Bonanza Bot + Home Run mid!
+      MCCONKEYS_BASE:  { x: 175, y: 295 }, // Accessed from Summit House via Home Run / Mid-Mtn Meadows
+      MCCONKEYS_TOP:   { x: 108, y: 122 },
+      SUMMIT_HOUSE:    { x: 432, y: 215 }, // Bonanza Top + Silverlode Top + Motherlode Top!
+      THAYNES_TOP:     { x: 548, y: 108 }, // Thaynes Lift Top -> Keystone starts here (21m)!
+      THAYNES_BASE:    { x: 598, y: 262 }, // Thaynes Lift Bot <- Single Jack (0m!) & Keystone end here!
+      KING_CON_BASE:   { x: 472, y: 622 },
+      KING_CON_TOP:    { x: 482, y: 382 },
+      MINERS_CAMP:     { x: 615, y: 468 }, // Silverlode Bot + Motherlode Bot + Quicksilver West!
+      // Exact branch points ON Home Run lower curve C(N.BONANZA_BASE, 326, 610, 304, 712, N.MV_BASE):
+      // At t=0.22: (336, 575); at t=0.80: (294, 745)
+      HOMERUN_UPPER:   { x: 336, y: 575 },
+      HOMERUN_LOWER:   { x: 294, y: 745 },
 
-      QUICKSILVER_EAST:{ x: 782, y: 342 },
-      IRON_MTN_TOP:    { x: 790, y: 245 },
-      IRON_MTN_BASE:   { x: 824, y: 565 },
-      DREAMSCAPE_TOP:  { x: 868, y: 170 },
+      // --- CENTER: CROSSOVER CORRIDOR ---
+      QUICKSILVER_EAST:{ x: 782, y: 350 },
+      IRON_MTN_TOP:    { x: 794, y: 242 },
+      IRON_MTN_BASE:   { x: 835, y: 570 },
+      DREAMSCAPE_BASE: { x: 888, y: 418 },
+      DREAMSCAPE_TOP:  { x: 882, y: 162 },
 
-      TOMBSTONE_BASE:  { x: 1004, y: 595 },
-      TOMBSTONE_TOP:   { x: 952,  y: 210 },
-      HIGH_MEADOW_TOP: { x: 1096, y: 325 },
-      PEAK5_TOP:       { x: 1128, y: 115 },
-      RED_PINE:        { x: 1185, y: 462 },
-      SADDLEBACK_TOP:  { x: 1236, y: 168 },
-      PEAK_9990_TOP:   { x: 1288, y: 84  },
-      SUN_PEAK_BASE:   { x: 1362, y: 458 },
-      SUN_PEAK_TOP:    { x: 1338, y: 175 },
-      DOCS_RUN_MID:    { x: 1322, y: 599 },
-      CANYONS_BASE:    { x: 1278, y: 742 },
-      WALDORF:         { x: 1450, y: 820 },
-      SUPER_CONDOR_B:  { x: 1460, y: 552 },
-      SUPER_CONDOR_T:  { x: 1440, y: 205 }
+      // --- RIGHT: CANYONS VILLAGE ---
+      TOMBSTONE_BASE:  { x: 1020, y: 595 },
+      TOMBSTONE_TOP:   { x: 1068, y: 265 },
+      PEAK5_9990_BASE: { x: 1030, y: 375 }, // Shared base of Peak 5 AND 9990 Express (90m apart!)
+      PEAK5_TOP:       { x: 988,  y: 150 },
+      PEAK_9990_TOP:   { x: 1118, y: 104 },
+      OVER_OUT_TOP:    { x: 1175, y: 662 }, // Top of Over and Out -> Raptor Way & Retreat down to Canyons Base!
+      RED_PINE:        { x: 1218, y: 472 }, // Red Pine Gondola Top + High Meadow Bot + Saddleback Bot!
+      HIGH_MEADOW_TOP: { x: 1295, y: 342 }, // High Meadow Top + Kokopelli/Upper Mainline arrival!
+      SADDLEBACK_TOP:  { x: 1236, y: 162 },
+      ORANGE_BUBBLE_T: { x: 1388, y: 398 }, // Orange Bubble Top / Upper Mainline -> Sun Peak / Echo!
+      SUN_PEAK_BASE:   { x: 1412, y: 522 }, // Sun Peak Express Bot + Doc's Run start!
+      SUN_PEAK_TOP:    { x: 1386, y: 192 },
+      CANYONS_BASE:    { x: 1315, y: 765 },
+      WALDORF:         { x: 1495, y: 835 },
+      SUPER_CONDOR_B:  { x: 1522, y: 562 },
+      SUPER_CONDOR_T:  { x: 1505, y: 205 }
     };
 
     const L = (a, b) => `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
@@ -360,234 +387,242 @@
     const C = (a, c1x, c1y, c2x, c2y, b) => `M ${a.x} ${a.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${b.x} ${b.y}`;
 
     const JUNCTIONS = [
-      { id: 'j-first-time-top', node: N.FIRST_TIME_TOP },
-      { id: 'j-payday-top',     node: N.PAYDAY_TOP },
-      { id: 'j-king-con-base',  node: N.KING_CON_BASE },
-      { id: 'j-king-con-top',   node: N.KING_CON_TOP },
-      { id: 'j-silverlode-top', node: N.SILVERLODE_TOP },
-      { id: 'j-bonanza-base',   node: N.BONANZA_BASE,   expanded: true },
-      { id: 'j-bonanza-top',    node: N.BONANZA_TOP,    expanded: true },
-      { id: 'j-mcconkeys-top',  node: N.MCCONKEYS_TOP,  expanded: true },
-      { id: 'j-motherlode-top', node: N.MOTHERLODE_TOP, expanded: true },
-      { id: 'j-iron-mtn-top',   node: N.IRON_MTN_TOP },
-      { id: 'j-dreamscape-top', node: N.DREAMSCAPE_TOP, expanded: true },
-      { id: 'j-tombstone-top',  node: N.TOMBSTONE_TOP },
-      { id: 'j-high-meadow-t',  node: N.HIGH_MEADOW_TOP },
-      { id: 'j-peak5-top',      node: N.PEAK5_TOP,      expanded: true },
-      { id: 'j-saddleback-top', node: N.SADDLEBACK_TOP },
-      { id: 'j-9990-top',       node: N.PEAK_9990_TOP,  expanded: true },
-      { id: 'j-sun-peak-top',   node: N.SUN_PEAK_TOP,   expanded: true },
-      { id: 'j-super-condor-t', node: N.SUPER_CONDOR_T }
+      { node: N.FIRST_TIME_TOP }, { node: N.PAYDAY_TOP }, { node: N.KING_CON_BASE }, { node: N.KING_CON_TOP },
+      { node: N.THAYNES_TOP }, { node: N.MCCONKEYS_BASE, expanded: true }, { node: N.MCCONKEYS_TOP, expanded: true },
+      { node: N.IRON_MTN_TOP }, { node: N.DREAMSCAPE_BASE, expanded: true }, { node: N.DREAMSCAPE_TOP, expanded: true },
+      { node: N.TOMBSTONE_TOP }, { node: N.PEAK5_TOP, expanded: true }, { node: N.PEAK_9990_TOP, expanded: true },
+      { node: N.OVER_OUT_TOP }, { node: N.HIGH_MEADOW_TOP }, { node: N.SADDLEBACK_TOP },
+      { node: N.ORANGE_BUBBLE_T }, { node: N.SUN_PEAK_BASE, expanded: true }, { node: N.SUN_PEAK_TOP, expanded: true },
+      { node: N.SUPER_CONDOR_T }
     ];
 
     const MAP_DATA = {
       hubs: [
-        { id: 'hub-mv-base', name: 'Mountain Village Base', cn: 'Park City 老城区基地', ...N.MV_BASE, labelOffset: { dx: 0, dy: 28 }, zone: 'Mountain Village 侧 · 山脚', desc: '山脚直达 First Time / Turtle Trail 绿道，3.5 英里长绿道 Home Run 直达这里。', tips: '上午 12 点前停车需付费预约，从 Canyons 坐免费 101 路公交最省事。' },
-        { id: 'hub-miners-camp', name: 'Miners Camp', cn: 'Silverlode 底 · Quicksilver 站', ...N.MINERS_CAMP, labelOffset: { dx: -8, dy: 28 }, zone: 'Mountain Village 侧 · 半山腰', desc: '刷 Keystone、Mel\'s Alley、Claimjumper 与 Home Run 的黄金中转枢纽！有大型餐厅与洗手间。', tips: '今天 Silverlode 区域压雪状态极佳，强烈推荐围绕这里反复刷 Keystone！' },
-        { id: 'hub-quicksilver-east', name: 'Quicksilver Canyons 站', cn: 'Iron Mtn 上方跨山站', ...N.QUICKSILVER_EAST, labelOffset: { dx: 0, dy: -28 }, zone: '两侧穿梭走廊 · 山脊', desc: 'Quicksilver Gondola 位于 Canyons 一侧的高处站点。', tips: '12/16 Iron Mountain 区域 0/20 未开，跨区请坐免费 101 路公交。' },
-        { id: 'hub-iron-mtn-base', name: 'Iron Mountain Base', cn: 'Timberline 接驳点', ...N.IRON_MTN_BASE, labelOffset: { dx: -8, dy: 28 }, zone: '两侧穿梭走廊 · 山谷', desc: 'Timberline 横向缆车的落脚点、Iron Mountain Express 起点。', tips: '开放后从 Canyons 翻山去老城区在此换乘上山。' },
-        { id: 'hub-tombstone-base', name: 'Tombstone Base', cn: 'Tombstone 山谷底', ...N.TOMBSTONE_BASE, labelOffset: { dx: 0, dy: 28 }, zone: 'Canyons 侧 · 山谷', desc: 'Tombstone Express 与 Over and Out 返程缆车起点，今天 Red Pine Road 与 Another World 均已压雪开放！', tips: '滑完坐 Over and Out 单向返程缆车回 Canyons 基地。' },
-        { id: 'hub-red-pine', name: 'Red Pine Lodge', cn: 'Canyons 半山腰枢纽', ...N.RED_PINE, labelOffset: { dx: 12, dy: 28 }, zone: 'Canyons 侧 · 半山腰', desc: '出门就是 High Meadow 绿道（Mellow Moose / Sweet Pea 已压雪），旁边连着 Saddleback Express。', tips: '注意：今天 Snow Dancer 和 Doc\'s Run 未开，Saddleback 下来请滑 Kokopelli 或 Mainline，下山坐 Red Pine Gondola！' },
-        { id: 'hub-canyons-base', name: 'Canyons Village Base', cn: 'Canyons 主基地', ...N.CANYONS_BASE, labelOffset: { dx: -16, dy: 28 }, zone: 'Canyons 侧 · 主基地', desc: 'Red Pine Gondola 起点。今天 Doc\'s Run 未开，所有人滑完请坐 Red Pine Gondola 下山 (Download)。', tips: '去老城区刷 Keystone 可在山脚坐免费 101 路公交直达。' },
-        { id: 'hub-waldorf', name: 'Waldorf Astoria', cn: '华尔道夫酒店 (住处)', ...N.WALDORF, labelOffset: { dx: -20, dy: 28 }, zone: 'Canyons 侧 · 山脚', desc: '出门几步即达 Frostwood Gondola，提供免费 Ski Valet 寄存与烘鞋。', tips: '去老城区先问前台免费摆渡车，或去 Transit Hub 换免费 101 路。' },
-        { id: 'hub-super-condor-base', name: 'Super Condor Base', cn: 'Super Condor 底部', ...N.SUPER_CONDOR_B, labelOffset: { dx: -18, dy: 28 }, zone: 'Canyons 侧 · 外围', desc: '外围长蓝道区起点。12/16 Condor 区域 0/33 尚未开放。', tips: '等雪量攒够开放后再去刷 Upper & Lower Boa。' },
-        { id: 'hub-town-lift', name: 'Town Lift (Main St)', cn: 'Park City 历史主街', ...N.TOWN_BASE, labelOffset: { dx: 18, dy: 28 }, expanded: true, zone: '老城区 · 镇中心', desc: '历史小镇主街入口！Quit\'N Time 开放后可直接滑进主街吃饭。', tips: '12/16 Quit\'N Time 尚未开放，去主街建议坐免费公交。' },
-        { id: 'hub-sun-peak', name: 'Sun Peak / Lookout', cn: 'Lookout Cabin', ...N.SUN_PEAK_BASE, labelOffset: { dx: 0, dy: -28 }, expanded: true, zone: 'Canyons 侧 · 半山', desc: 'Lookout Cabin 枢纽，今天 Raptor Way 已压雪开放，但下方 Doc\'s Run 暂未开放。', tips: '等 Doc\'s Run 开放后即可一路蓝道滑回 Canyons 山脚。' }
+        // Mountain Village Hubs
+        { id: 'hub-mv-base', name: 'Mountain Village Base', cn: 'Park City 老城区基地', ...N.MV_BASE, labelOffset: { dx: 0, dy: 28 }, zone: '老城区 · 山脚', desc: '山脚直达 First Time / Turtle Trail 绿道，PayDay 与 Crescent 缆车起点，3.5 英里 Home Run 直达这里。', tips: '上午 12 点前停车需预约，从华尔道夫坐免费 101 路公交最省事。' },
+        { id: 'hub-bonanza-base', name: 'Mid-Mtn / Bonanza 底', cn: 'Crescent & Town 落脚点', ...N.BONANZA_BASE, labelOffset: { dx: -8, dy: 26 }, zone: '老城区 · 半山', desc: 'Crescent Express 与 Town Lift 汇合点、Bonanza Express 起点，也是 Home Run 绿道中段枢纽！', tips: '从山脚坐 Crescent 上到这里，换乘 Bonanza 直达 Summit House！' },
+        { id: 'hub-summit-house', name: 'Summit House', cn: 'Bonanza/Silverlode/Motherlode 顶', ...N.SUMMIT_HOUSE, labelOffset: { dx: -16, dy: -26 }, zone: '老城区 · 核心山顶', desc: '老城区最大高海拔枢纽！Bonanza、Silverlode、Motherlode 三条高速缆车全部在此汇合！', tips: '往右滑 Single Jack 进 Thaynes 刷 Keystone；往右下刷 Mel\'s Alley / Parley\'s Park / Claimjumper 回 Miners Camp；往左下走 Home Run 一路滑回山脚！' },
+        { id: 'hub-thaynes-base', name: 'Thaynes Base', cn: 'Thaynes 双人椅底站', ...N.THAYNES_BASE, labelOffset: { dx: 18, dy: 24 }, zone: '老城区 · Thaynes 峡谷', desc: 'Thaynes 经典双人椅底站！从 Summit House 滑 Single Jack 直达这里（0m），坐 Thaynes 上顶即可刷 Keystone！', tips: '想离开 Thaynes 峡谷，顺 Thaynes Canyon 即可滑回 Miners Camp / Motherlode 底站。' },
+        { id: 'hub-miners-camp', name: 'Miners Camp', cn: 'Silverlode/Motherlode/Quicksilver 底', ...N.MINERS_CAMP, labelOffset: { dx: 6, dy: 28 }, zone: '老城区 · 半山枢纽', desc: 'Silverlode Express、Motherlode Express 与 Quicksilver 跨山缆车共同的半山枢纽，配有大型餐厅。', tips: '老城区各区刷累了非常推荐来这里休息吃午饭。' },
+        { id: 'hub-town-lift', name: 'Town Lift (Main St)', cn: 'Park City 历史主街', ...N.TOWN_BASE, labelOffset: { dx: 18, dy: 28 }, expanded: true, zone: '老城区 · 镇中心', desc: '历史小镇主街入口！Quit\'N Time 开放后可直接滑进主街吃饭，饭后坐 Town Lift 直达 Bonanza 底。', tips: '12/16 Quit\'N Time 尚未开放。' },
+
+        // Crossover Hubs
+        { id: 'hub-quicksilver-east', name: 'Quicksilver Canyons 站', cn: 'Iron Mtn 上方跨山站', ...N.QUICKSILVER_EAST, labelOffset: { dx: 0, dy: -28 }, zone: '两侧穿梭走廊', desc: 'Quicksilver Gondola 东侧高处站点。', tips: '12/16 Iron Mountain 0/20 未开，跨区请坐免费 101 路公交。' },
+        { id: 'hub-iron-mtn-base', name: 'Iron Mountain Base', cn: 'Timberline 接驳点', ...N.IRON_MTN_BASE, labelOffset: { dx: -8, dy: 28 }, zone: '两侧穿梭走廊', desc: 'Timberline 横向缆车落脚点，Iron Mountain Express 起点，也是 Copperhead 与 Harmony 的终点。', tips: '开放后 Canyons 翻山去老城区在此换乘 Iron Mountain 上山。' },
+
+        // Canyons Hubs
+        { id: 'hub-tombstone-base', name: 'Tombstone Base', cn: 'Tombstone 谷底', ...N.TOMBSTONE_BASE, labelOffset: { dx: -8, dy: 28 }, zone: 'Canyons 侧 · 山谷', desc: 'Tombstone Express、Over and Out 返程缆车与 Timberline 起点。', tips: '刷完 Another World 或从 Peak 5 滑 Rhapsody/South Fork 下来后，坐 Over and Out 回基地。' },
+        { id: 'hub-peak5-base', name: 'Peak 5 / 9990 底', cn: 'Peak 5 & 9990 共享底站', ...N.PEAK5_9990_BASE, labelOffset: { dx: -16, dy: 25 }, expanded: true, zone: 'Canyons 侧 · 高山谷', desc: '实测 OSM 坐标相距仅 90m！Peak 5 与 9990 Express 共用此底站。从 Tombstone 顶滑 Silver Spur 直达这里！', tips: '刷 Upper Crowning Glory (今日压雪) 或 9990 双黑后，走 Rhapsody → South Fork 滑回 Tombstone 谷底。' },
+        { id: 'hub-red-pine', name: 'Red Pine Lodge', cn: 'Canyons 半山核心', ...N.RED_PINE, labelOffset: { dx: 4, dy: 28 }, zone: 'Canyons 侧 · 半山', desc: 'Red Pine Gondola 顶、High Meadow 与 Saddleback 起点！从 Tombstone 顶滑 Red Pine Road 也是直接回到这里！', tips: '注意：今天 Snow Dancer 和 Doc\'s Run 未开，下山请坐 Red Pine Gondola (Download)！' },
+        { id: 'hub-canyons-base', name: 'Canyons Village Base', cn: 'Canyons 主基地', ...N.CANYONS_BASE, labelOffset: { dx: -16, dy: 28 }, zone: 'Canyons 侧 · 主基地', desc: 'Red Pine Gondola、Orange Bubble 起点。今天 Doc\'s Run 未开，请坐箱式缆车下山。', tips: '去老城区刷 Thaynes / Keystone 请在山脚坐免费 101 路公交。' },
+        { id: 'hub-waldorf', name: 'Waldorf Astoria', cn: '华尔道夫酒店 (住处)', ...N.WALDORF, labelOffset: { dx: -20, dy: 28 }, zone: 'Canyons 侧 · 山脚', desc: '出门几步即达 Frostwood Gondola，提供免费 Ski Valet。', tips: '去老城区问前台免费摆渡车，或到 Transit Hub 换免费 101 路。' },
+        { id: 'hub-super-condor-base', name: 'Super Condor Base', cn: 'Super Condor 底', ...N.SUPER_CONDOR_B, labelOffset: { dx: -18, dy: 28 }, zone: 'Canyons 侧 · 外围', desc: '外围长蓝区起点，12/16 Condor 0/33 尚未开放。', tips: '开放后走 Willow Draw 返回基地。' }
       ],
 
       lifts: [
-        { id: 'lift-first-time', name: 'First Time Lift', cn: '山脚新手缆车', type: 'lift', path: L(N.MV_BASE, N.FIRST_TIME_TOP), labelDy: -7, zone: 'Mountain Village 侧', desc: '山脚专属新手缆车，旁有 Turtle Trail / 1/4 Load 已压雪绿道。', tips: '纯新手第一天找感觉绝佳。' },
-        { id: 'lift-payday', name: 'PayDay Express', cn: '山脚主力高速缆车', type: 'lift', path: L(N.MV_BASE, N.PAYDAY_TOP), labelDy: -7, zone: 'Mountain Village 侧', desc: '山脚快速上山主干缆车，连接 Bonanza Access / Homerun (Lower) / 3 Kings。', tips: '今日可借它快速上山切往 Bonanza / Silverlode 刷 Keystone！' },
-        { id: 'lift-king-con', name: 'King Con Express', cn: 'King Con 练习缆车', type: 'lift', path: L(N.KING_CON_BASE, N.KING_CON_TOP), labelDy: -7, zone: 'Mountain Village 侧', desc: 'Park City 侧蓝道练习区。12/16 King Con 区域 0/28 暂未开放。', tips: '今日请改去 Silverlode 刷 Keystone & Mel\'s Alley！' },
-        { id: 'lift-silverlode', name: 'Silverlode Express', cn: 'Keystone 主力缆车', type: 'lift', path: L(N.MINERS_CAMP, N.SILVERLODE_TOP), labelDy: -7, zone: 'Mountain Village 侧', desc: '今天老城区最香的压雪蓝道主力缆车！直上 Keystone、Mel\'s Alley、Assessment 与 Claimjumper 绿道！', tips: '强烈推荐今天在老城区反复连刷这趟缆车。' },
-        { id: 'lift-timberline', name: 'Timberline (横向接驳)', cn: 'Tombstone → Iron Mtn', type: 'lift', isTransferCore: true, path: L(N.TOMBSTONE_BASE, N.IRON_MTN_BASE), labelDy: 14, zone: '两侧穿梭走廊', desc: 'Canyons 翻山去老城区必坐横移缆车（12/16 未开）。', tips: '今日请走地面免费 101 路公交跨区。' },
-        { id: 'lift-iron-mountain', name: 'Iron Mountain Express', cn: '上山去 Quicksilver', type: 'lift', isTransferCore: true, path: L(N.IRON_MTN_BASE, N.IRON_MTN_TOP), labelDy: -7, zone: '两侧穿梭走廊', desc: '上山滑 Chrome Alley 进 Quicksilver 站（12/16 Iron Mtn 0/20 未开）。', tips: '开放后为 Canyons → 老城区最后一段上山缆车。' },
-        { id: 'lift-tombstone', name: 'Tombstone Express', cn: 'Tombstone 缆车', type: 'lift', path: L(N.TOMBSTONE_BASE, N.TOMBSTONE_TOP), labelDy: -7, zone: 'Canyons 侧', desc: '今天已开！可连刷已压雪的 Red Pine Road 与 Another World！', tips: '从 Red Pine Lodge 滑已压雪的 Chicane 蓝道即可到达。' },
-        { id: 'lift-over-and-out', name: 'Over and Out (返程)', cn: '单向返程缆车', type: 'lift', path: L(N.TOMBSTONE_BASE, N.CANYONS_BASE), labelDy: -7, zone: 'Canyons 侧', desc: '从 Tombstone 山谷底返回 Canyons Village 基地方向的单向返程缆车。', tips: '刷完 Tombstone 坐它回基地或回 Red Pine。' },
-        { id: 'lift-high-meadow', name: 'High Meadow Lift', cn: '绿道专属四人缆车', type: 'lift', path: L(N.RED_PINE, N.HIGH_MEADOW_TOP), labelDy: -7, zone: 'Canyons 侧', desc: '专为 High Meadow Park 新手绿道（Mellow Moose / Sweet Pea 今日已压雪）服务。', tips: '速度平缓、新手友好。' },
-        { id: 'lift-saddleback', name: 'Saddleback Express', cn: '宽蓝主力缆车', type: 'lift', path: L(N.RED_PINE, N.SADDLEBACK_TOP), labelDy: -7, zone: 'Canyons 侧', desc: '今天已开！注意 Snow Dancer 未开，请滑已压雪的 Kokopelli 和 Mainline！', tips: '滑 Kokopelli 下半段无缝接 High Meadow 绿道。' },
-        { id: 'lift-red-pine', name: 'Red Pine Gondola (可下山)', cn: '主箱式缆车 · 双向', type: 'lift', isGondola: true, bidirectional: true, path: L(N.CANYONS_BASE, N.RED_PINE), labelDy: -7, zone: 'Canyons 侧', desc: 'Canyons 侧主力箱式缆车。今天 Doc\'s Run 未开，所有人结束请坐它下山！', tips: '支持双向乘坐 (Download)。' },
-        { id: 'lift-frostwood', name: 'Frostwood Gondola', cn: '华尔道夫专属缆车', type: 'lift', isGondola: true, bidirectional: true, path: L(N.WALDORF, N.CANYONS_BASE), labelDy: -7, zone: 'Canyons 侧', desc: '连接 Waldorf Astoria 与 Canyons Village 基地。', tips: '每天上下山必坐。' },
-        { id: 'lift-orange-bubble', name: 'Orange Bubble Express', cn: '橙色泡泡缆车', type: 'lift', path: L(N.CANYONS_BASE, N.SUN_PEAK_BASE), labelDy: -7, zone: 'Canyons 侧', desc: '带加热座椅防风罩缆车，直达 Lookout Cabin（今日下方 Doc\'s Run 未开）。', tips: '上山后可走 Raptor Way 切往 Red Pine 区域。' },
-        { id: 'lift-super-condor', name: 'Super Condor Express', cn: '外围长蓝缆车', type: 'lift', path: L(N.SUPER_CONDOR_B, N.SUPER_CONDOR_T), labelDy: -7, zone: 'Canyons 侧', desc: '12/16 Condor 区域 0/33 尚未开放。', tips: '开放后刷 Upper & Lower Boa 超爽。' },
-        // EXPANDED LIFTS
-        { id: 'lift-town', name: 'Town Lift (主街缆车)', cn: 'Main Street 返山', type: 'lift', expanded: true, path: L(N.TOWN_BASE, N.BONANZA_BASE), labelDy: -7, zone: '老城区 · 扩展', desc: '从主街直回半山 Bonanza 中转区（今日 Quit\'N Time 未开）。', tips: '等主街道开放后可滑进主街吃午饭。' },
-        { id: 'lift-crescent', name: 'Crescent Express', cn: '山脚分流缆车', type: 'lift', expanded: true, path: L(N.MV_BASE, N.KING_CON_BASE), labelDy: -7, zone: '老城区 · 扩展', desc: '今天已开！PayDay 排队时的最佳山脚分流替代。', tips: '下车后可接 Bonanza / Miners Camp 区域。' },
-        { id: 'lift-bonanza', name: 'Bonanza Express', cn: '中段六人椅', type: 'lift', expanded: true, path: L(N.BONANZA_BASE, N.BONANZA_TOP), labelDy: -7, zone: '老城区 · 扩展', desc: '今天已开（该区 32/37 开放！）覆盖 Bonanza / Flat Iron / Georgeanna 压雪道与 McConkey\'s 入口！', tips: '老城区今天开放率最高的核心主干区！' },
-        { id: 'lift-motherlode', name: 'Motherlode Express', cn: '陡蓝/黑道缆车', type: 'lift', expanded: true, path: L(N.KING_CON_BASE, N.MOTHERLODE_TOP), labelDy: -7, zone: '老城区 · 扩展', desc: '今天已开！可滑 Single Jack、Double Jack、Thaynes 等进阶道（今日未压雪）。', tips: '适合练非压雪进阶地形。' },
-        { id: 'lift-mcconkeys', name: "McConkey's Express", cn: '高海拔碗区', type: 'lift', expanded: true, path: L(N.BONANZA_TOP, N.MCCONKEYS_TOP), labelDy: -7, zone: '老城区 · 扩展', desc: '今天已开！McConkey\'s Bowl、Tycoon、Pioneer、Blueslip Bowl 均已开放（未压雪）！', tips: '高阶粉雪碗区，仅推荐黑道熟练者。' },
-        { id: 'lift-dreamcatcher', name: 'Dreamscape / Dreamcatcher', cn: '后山宝藏缆车', type: 'lift', expanded: true, path: L(N.IRON_MTN_BASE, N.DREAMSCAPE_TOP), labelDy: -7, zone: '后山 · 扩展', desc: '12/16 Dreamscape 区域 0/32 尚未开放。', tips: '开放后周末避开人群秘密基地。' },
-        { id: 'lift-peak5', name: 'Peak 5 Express', cn: 'Peak 5 缆车', type: 'lift', expanded: true, path: L(N.HIGH_MEADOW_TOP, N.PEAK5_TOP), labelDy: -7, zone: 'Canyons 侧 · 扩展', desc: 'Peak 5/9990/Tombstone 今日已开 27/50，Upper Crowning Glory 已压雪！', tips: '高海拔雪质干爽。' },
-        { id: 'lift-sun-peak', name: 'Sun Peak Express', cn: 'Sun Peak 缆车', type: 'lift', expanded: true, path: L(N.SUN_PEAK_BASE, N.SUN_PEAK_TOP), labelDy: -7, zone: 'Canyons 侧 · 扩展', desc: '上到 Sun Peak 顶（今日 Apex Ridge 暂未开放）。', tips: '衔接 Orange Bubble 与 Super Condor。' },
-        { id: 'lift-9990', name: '9990 Express (双黑)', cn: '9,990ft 双黑区', type: 'lift', expanded: true, path: L(N.SADDLEBACK_TOP, N.PEAK_9990_TOP), labelDy: -7, zone: 'Canyons 侧 · 扩展', desc: '今天已开！Red Pine Chutes、Upper/Lower East Face、94 Turns、Magic Line 全部开放！', tips: '⚠️ 纯专家双黑区，无压雪道！' }
+        // --- MOUNTAIN VILLAGE LIFTS (OSM Verified!) ---
+        { id: 'lift-first-time', name: 'First Time Lift', cn: '山脚新手缆车', type: 'lift', path: L(N.MV_BASE, N.FIRST_TIME_TOP), labelDy: -7, zone: '老城区', desc: '山脚新手缆车，旁有 Turtle Trail / 1/4 Load 压雪绿道。' },
+        { id: 'lift-payday', name: 'PayDay Express', cn: '山脚主力高速椅', type: 'lift', path: L(N.MV_BASE, N.PAYDAY_TOP), labelDy: -7, zone: '老城区', desc: '山脚直上 PayDay 区域，经 Bonanza Access 可切往 Bonanza 底。' },
+        { id: 'lift-crescent', name: 'Crescent Express', cn: '山脚→Bonanza 高速椅', type: 'lift', path: L(N.MV_BASE, N.BONANZA_BASE), labelDy: -7, zone: '老城区', desc: '今日已开！从老城区山脚直达 Mid-Mtn / Bonanza 底站，换乘 Bonanza 上 Summit House 最快！' },
+        { id: 'lift-bonanza', name: 'Bonanza Express', cn: '半山→Summit House 六人椅', type: 'lift', path: L(N.BONANZA_BASE, N.SUMMIT_HOUSE), labelDy: -7, zone: '老城区', desc: '今日已开（该区 32/37 开放）！直达 Summit House 核心枢纽！' },
+        { id: 'lift-silverlode', name: 'Silverlode Express', cn: 'Miners Camp→Summit House', type: 'lift', path: L(N.MINERS_CAMP, N.SUMMIT_HOUSE), labelDy: -7, zone: '老城区', desc: '今日已开！连接 Miners Camp 与 Summit House 的核心六人椅，覆盖 Mel\'s Alley / Parley\'s Park / Claimjumper / Assessment！' },
+        { id: 'lift-motherlode', name: 'Motherlode Express', cn: 'Miners Camp→Summit House 进阶椅', type: 'lift', expanded: true, path: Q(N.MINERS_CAMP, 540, 325, N.SUMMIT_HOUSE), labelDy: -6, zone: '老城区 · 扩展', desc: '今日已开！与 Silverlode 并行通往 Summit House，衔接 Thaynes 峡谷与 Single Jack！' },
+        { id: 'lift-thaynes', name: '⭐ Thaynes Lift (双人椅)', cn: 'Keystone 专属缆车', type: 'lift', path: L(N.THAYNES_BASE, N.THAYNES_TOP), labelDy: -7, zone: '老城区 · Thaynes', desc: '经典固定抱索双人椅！从 Summit House 滑 Single Jack 直达此底站，坐它上顶即可连刷 ⭐ Keystone (今日压雪) 与 Thaynes 黑道！', tips: '因为是老式双人椅，速度较慢但人少雪好，Keystone 就在它正下方！' },
+        { id: 'lift-king-con', name: 'King Con Express', cn: 'King Con 练习缆车', type: 'lift', path: L(N.KING_CON_BASE, N.KING_CON_TOP), labelDy: -7, zone: '老城区', desc: '12/16 King Con 区域 0/28 暂未开放。' },
+        { id: 'lift-mcconkeys', name: "McConkey's Express", cn: '高海拔双黑碗缆车', type: 'lift', expanded: true, path: L(N.MCCONKEYS_BASE, N.MCCONKEYS_TOP), labelDy: -7, zone: '老城区 · 扩展', desc: '今日已开！从 Summit House 经 Mid-Mountain Meadows 切入底站，直上 McConkey\'s Bowl 与 Georgeanna！' },
+        { id: 'lift-town', name: 'Town Lift (主街缆车)', cn: 'Main Street → Bonanza 底', type: 'lift', expanded: true, path: L(N.TOWN_BASE, N.BONANZA_BASE), labelDy: -7, zone: '老城区 · 扩展', desc: '从历史主街 Main Street 直达 Mid-Mtn / Bonanza 底站（12/16 Quit\'N Time 未开）。' },
+
+        // --- CROSSOVER LIFTS ---
+        { id: 'lift-timberline', name: 'Timberline (横向接驳)', cn: 'Tombstone → Iron Mtn', type: 'lift', isTransferCore: true, path: L(N.TOMBSTONE_BASE, N.IRON_MTN_BASE), labelDy: 14, zone: '翻山走廊', desc: 'Canyons 去老城区必坐横移缆车（12/16 未开）。' },
+        { id: 'lift-iron-mountain', name: 'Iron Mountain Express', cn: '上山去 Quicksilver / Copperhead', type: 'lift', isTransferCore: true, path: L(N.IRON_MTN_BASE, N.IRON_MTN_TOP), labelDy: -7, zone: '翻山走廊', desc: '12/16 Iron Mountain 0/20 未开。开放后服务 Chrome Alley 进站与 Copperhead 蓝道。' },
+        { id: 'lift-dreamcatcher', name: 'Dreamscape / Dreamcatcher', cn: '后山隐秘宝藏缆车', type: 'lift', expanded: true, path: L(N.DREAMSCAPE_BASE, N.DREAMSCAPE_TOP), labelDy: -7, zone: '后山 · 扩展', desc: '12/16 Dreamscape 0/32 未开。' },
+
+        // --- CANYONS LIFTS (OSM Verified!) ---
+        { id: 'lift-tombstone', name: 'Tombstone Express', cn: 'Tombstone 主力缆车', type: 'lift', path: L(N.TOMBSTONE_BASE, N.TOMBSTONE_TOP), labelDy: -7, zone: 'Canyons 侧', desc: '今日已开！顶站可滑 Red Pine Road 回 Red Pine、滑 Another World 回谷底、或滑 Silver Spur 进 Peak 5 / 9990！' },
+        { id: 'lift-over-and-out', name: 'Over and Out (返程)', cn: 'Tombstone 底 → 回基地山脊', type: 'lift', path: L(N.TOMBSTONE_BASE, N.OVER_OUT_TOP), labelDy: -7, zone: 'Canyons 侧', desc: '单向返程缆车！到顶后顺 Raptor Way / Retreat 即可滑回 Canyons Village 基地！' },
+        { id: 'lift-peak5', name: 'Peak 5 (慢速四人椅)', cn: 'Upper Crowning Glory 缆车', type: 'lift', expanded: true, path: L(N.PEAK5_9990_BASE, N.PEAK5_TOP), labelDy: -7, zone: 'Canyons 侧 · 扩展', desc: '今日已开！与 9990 共用底站，从 Tombstone 顶滑 Silver Spur 即可到达，上顶刷压雪的 Upper Crowning Glory！' },
+        { id: 'lift-9990', name: '9990 Express (双黑)', cn: '9,990ft 专家区', type: 'lift', expanded: true, path: L(N.PEAK5_9990_BASE, N.PEAK_9990_TOP), labelDy: -7, zone: 'Canyons 侧 · 扩展', desc: '今日已开！与 Peak 5 共用底站，全线双黑（Red Pine Chutes 等），无压雪道！' },
+        { id: 'lift-high-meadow', name: 'High Meadow Express', cn: '绿道专属四人椅', type: 'lift', path: L(N.RED_PINE, N.HIGH_MEADOW_TOP), labelDy: -7, zone: 'Canyons 侧', desc: '新手绿道区（Mellow Moose / Sweet Pea 今日压雪）。' },
+        { id: 'lift-saddleback', name: 'Saddleback Express', cn: '宽蓝主力缆车', type: 'lift', path: L(N.RED_PINE, N.SADDLEBACK_TOP), labelDy: -7, zone: 'Canyons 侧', desc: '今日已开！Snow Dancer 未开，请刷 Kokopelli → Mainline！' },
+        { id: 'lift-red-pine', name: 'Red Pine Gondola (可下山)', cn: '主箱式缆车 · 双向', type: 'lift', isGondola: true, bidirectional: true, path: L(N.CANYONS_BASE, N.RED_PINE), labelDy: -7, zone: 'Canyons 侧', desc: '双向箱式缆车，今日 Doc\'s Run 未开，下山请坐它 (Download)。' },
+        { id: 'lift-frostwood', name: 'Frostwood Gondola', cn: '华尔道夫专属缆车', type: 'lift', isGondola: true, bidirectional: true, path: L(N.WALDORF, N.CANYONS_BASE), labelDy: -7, zone: 'Canyons 侧', desc: '连接 Waldorf Astoria 与 Canyons 基地。' },
+        { id: 'lift-orange-bubble', name: 'Orange Bubble Express', cn: '橙色泡泡缆车', type: 'lift', path: L(N.CANYONS_BASE, N.ORANGE_BUBBLE_T), labelDy: -7, zone: 'Canyons 侧', desc: '带加热防风罩，直达 High Meadow 上方（可接 Mainline 回 Red Pine 或 Echo 去 Sun Peak）。' },
+        { id: 'lift-sun-peak', name: 'Sun Peak Express', cn: 'Sun Peak 缆车', type: 'lift', expanded: true, path: L(N.SUN_PEAK_BASE, N.SUN_PEAK_TOP), labelDy: -7, zone: 'Canyons 侧 · 扩展', desc: '连接 Sun Peak 底与山脊（今日 Apex Ridge 未开）。' },
+        { id: 'lift-super-condor', name: 'Super Condor Express', cn: '外围长蓝缆车', type: 'lift', path: L(N.SUPER_CONDOR_B, N.SUPER_CONDOR_T), labelDy: -7, zone: 'Canyons 侧', desc: '12/16 Condor 0/33 尚未开放。' }
       ],
 
       trails: [
-        // --- MOUNTAIN VILLAGE CORE ---
-        { id: 'trail-first-time', name: 'Turtle Trail / 1/4 Load', cn: '山脚直达新手压雪绿道', type: 'green', maxPitch: 9, avgPitch: 6, path: C(N.FIRST_TIME_TOP, 118, 720, 185, 782, N.MV_BASE), labelDy: 14, zone: 'Mountain Village 侧 · 山脚', focus: '纯新手入门 / 刹车转弯', lift: 'First Time / PayDay', desc: '老城区山脚新手绿道（今日 Turtle Trail 与 1/4 Load 均已压雪开放）。', tips: '不用坐箱式缆车上下山。' },
-        { id: 'trail-kings-crown', name: "King's Crown", cn: '官方推荐练走刃蓝道', type: 'steeperBlue', maxPitch: 21, avgPitch: 14, path: C(N.PAYDAY_TOP, 212, 470, 210, 635, N.MV_BASE), labelDy: -7, zone: 'Mountain Village 侧 · PayDay', focus: '走刃 (Carving)', lift: 'PayDay Express', desc: '坡度均匀的练走刃经典蓝道（12/16 暂未开放）。', tips: '今日请改去 Silverlode 刷已压雪的 Keystone & Assessment！' },
-        { id: 'trail-payday', name: 'Payday', cn: '宽阔直爽提速蓝道', type: 'steeperBlue', maxPitch: 23, avgPitch: 15, path: C(N.PAYDAY_TOP, 336, 488, 340, 632, N.MV_BASE), labelDy: -7, zone: 'Mountain Village 侧 · PayDay', focus: '提速控速', lift: 'PayDay Express', desc: '主缆车下方宽阔直爽蓝道（12/16 暂未开放，同区 Lower Silver Skis 与 3 Kings 已开）。', tips: '开放后单趟循环极快。' },
-        { id: 'trail-assessment', name: 'Assessment / Georgeanna', cn: '今日压雪进阶宽蓝', type: 'steeperBlue', maxPitch: 21, avgPitch: 14, path: C(N.KING_CON_TOP, 310, 225, 260, 295, N.PAYDAY_TOP), labelDy: -8, zone: 'Mountain Village 侧 · Silverlode/Bonanza', focus: '高阶走刃 / 均匀压雪', lift: 'Silverlode / Bonanza Express', desc: '12/16 Assessment 与 Georgeanna 均已开放且压雪！人少坡稳、视野极佳，练完 Keystone 后进阶首选。', tips: '🚜 今日已压雪，早上面条雪体验极佳！' },
-        { id: 'trail-king-con-run', name: 'King Con Run', cn: 'King Con 压雪蓝道', type: 'gentleBlue', maxPitch: 16, avgPitch: 11, path: C(N.KING_CON_TOP, 442, 285, 456, 405, N.KING_CON_BASE), labelDy: -7, zone: 'Mountain Village 侧 · King Con', focus: '均匀压雪蓝道', lift: 'King Con Express', desc: '12/16 King Con 区域 0/28 暂未开放。', tips: '今天刷宽平蓝道请直奔旁边的 Keystone！' },
+        // --- MOUNTAIN VILLAGE TRAILS (100% OSM Verified!) ---
+        { id: 'trail-first-time', name: 'Turtle Trail / 1/4 Load', cn: '山脚新手压雪绿道', type: 'green', maxPitch: 9, avgPitch: 6, path: C(N.FIRST_TIME_TOP, 118, 730, 178, 795, N.MV_BASE), labelDy: 14, zone: '老城区 · 山脚', lift: 'First Time Lift', desc: '12/16 Turtle Trail 与 1/4 Load 均已压雪开放。' },
+        { id: 'trail-kings-crown', name: "King's Crown", cn: '走刃蓝道', type: 'steeperBlue', maxPitch: 21, avgPitch: 14, path: C(N.PAYDAY_TOP, 182, 565, 198, 695, N.MV_BASE), labelDy: -7, zone: '老城区 · PayDay', lift: 'PayDay Express', desc: '12/16 暂未开放。' },
+        { id: 'trail-payday', name: 'Payday', cn: '提速蓝道', type: 'steeperBlue', maxPitch: 23, avgPitch: 15, path: C(N.PAYDAY_TOP, 286, 575, 294, 695, N.MV_BASE), labelDy: -7, zone: '老城区 · PayDay', lift: 'PayDay Express', desc: '12/16 暂未开放。' },
+        { id: 'trail-payday-to-bonanza', name: 'Bonanza Access (绿)', cn: 'PayDay → Bonanza 底', type: 'green', expanded: true, isConnector: true, maxPitch: 11, avgPitch: 7, path: Q(N.PAYDAY_TOP, 298, 475, N.BONANZA_BASE), labelDy: -6, zone: '老城区 · 联通', lift: 'PayDay Express', desc: '12/16 已压雪开放，连接 PayDay 顶与 Bonanza 底站。' },
+        { id: 'trail-quit-n-time', name: "Quit'N Time (去主街)", cn: 'Bonanza 底 → Main St', type: 'gentleBlue', expanded: true, isConnector: true, maxPitch: 17, avgPitch: 11, path: C(N.BONANZA_BASE, 210, 585, 86, 685, N.TOWN_BASE), labelDy: -7, zone: '老城区 · 联通主街', lift: 'Town Lift / Bonanza', desc: '12/16 暂未开放。开放后可直滑历史主街！' },
 
-        // ⭐ NEW STAR TRAIL: KEYSTONE (Silverlode Pod - OPEN & GROOMED TODAY!)
-        { id: 'trail-keystone', name: '⭐ Keystone (推荐压雪蓝)', cn: 'Silverlode 顶级宽平压雪蓝道', type: 'gentleBlue', maxPitch: 15, avgPitch: 11, path: C(N.SILVERLODE_TOP, 514, 240, 508, 345, N.MINERS_CAMP), labelDy: -7, zone: 'Mountain Village 侧 · Silverlode', focus: '绿转蓝 / 丝滑走刃 / 超宽均匀坡度', lift: 'Silverlode Express (今日已开)', desc: '口碑极佳的 Park City 宝藏宽平蓝道！就在 Silverlode Express 旁，雪道宽敞、坡度极其均匀顺滑，没有突兀陡坎，今天已开放且压雪 (Groomed)！', tips: '🚜 今日已压雪！滑累了随时切右侧 Claimjumper 绿道放松，想加点难度可连刷旁边同样压雪的 Mel\'s Alley 和 Assessment。' },
+        // Home Run (Full): Summit House -> Bonanza Base -> MV Base!
+        { id: 'trail-home-run-upper', name: 'Home Run 上段 (绿)', cn: 'Summit House → Bonanza 底', type: 'green', maxPitch: 10, avgPitch: 6, path: C(N.SUMMIT_HOUSE, 345, 310, 326, 415, N.BONANZA_BASE), labelDy: -7, zone: '老城区 · 全山贯通', lift: 'Bonanza / Silverlode', desc: '12/16 Homerun (Full) 已压雪开放！从 Summit House 一路缓滑至 Bonanza 底站。' },
+        { id: 'trail-home-run', name: 'Home Run 下段 (3.5mi 绿)', cn: 'Bonanza 底 → 山脚基地', type: 'green', maxPitch: 10, avgPitch: 6, path: C(N.BONANZA_BASE, 326, 610, 304, 712, N.MV_BASE), labelDy: -7, zone: '老城区 · 全山贯通', lift: 'Crescent / Bonanza 汇入', desc: '12/16 Homerun (Lower) 已压雪开放！从半山一路顺滑回老城区山脚！' },
+        { id: 'trail-silver-skis', name: 'Lower Silver Skis', cn: 'Home Run 旁压雪入门蓝', type: 'gentleBlue', maxPitch: 16, avgPitch: 11, path: C(N.HOMERUN_UPPER, 396, 628, 372, 716, N.HOMERUN_LOWER), labelDy: 13, zone: '老城区 · 中下段', lift: 'Home Run 分叉并汇回', desc: '12/16 已压雪开放！从 Home Run 分叉练蓝道再自动汇回。' },
 
-        { id: 'trail-mels-alley', name: "Mel's Alley", cn: 'Silverlode 压雪宽蓝', type: 'gentleBlue', expanded: true, maxPitch: 17, avgPitch: 12, path: C(N.SILVERLODE_TOP, 558, 248, 552, 348, N.MINERS_CAMP), labelDy: -6, zone: 'Mountain Village 侧 · Silverlode', focus: '流畅连弯 / 压雪宽蓝', lift: 'Silverlode Express', desc: '就在 Keystone 旁边，12/16 已开放且压雪！比 Keystone 略带一点起伏变化，非常适合和 Keystone 交替连刷。', tips: '🚜 今日已压雪，避开旁边未压雪的 Powder Keg 即可。' },
+        // ⭐ THAYNES POD (CORRECTED TO REAL OSM TOPOLOGY!)
+        { id: 'trail-single-jack', name: 'Single Jack (进 Thaynes)', cn: 'Summit House → Thaynes 底', type: 'steeperBlue', maxPitch: 23, avgPitch: 16, path: Q(N.SUMMIT_HOUSE, 518, 224, N.THAYNES_BASE), labelDy: 13, zone: '老城区 · Thaynes / Motherlode', focus: '从 Summit House 切入 Thaynes 峡谷', lift: 'Silverlode / Motherlode / Bonanza 顶出发', desc: '实测 OSM 起点在 Summit House（Silverlode/Motherlode 顶），终点直接 0m 到达 Thaynes Lift 底站！12/16 已开放（今日未压雪）。', tips: '⚠️ 今日未压雪！从 Summit House 滑这条进 Thaynes 底站，即可坐 Thaynes Lift 刷今日压雪的 Keystone！' },
+        { id: 'trail-keystone', name: '⭐ Keystone (压雪蓝)', cn: 'Thaynes 顶 → Thaynes 底', type: 'gentleBlue', maxPitch: 16, avgPitch: 11, path: C(N.THAYNES_TOP, 626, 148, 636, 215, N.THAYNES_BASE), labelDy: 12, zone: '老城区 · Thaynes Lift', focus: 'Thaynes 专属宽平压雪蓝道', lift: '⭐ Thaynes Lift (双人椅)', desc: '实测 OSM 起点距 Thaynes Lift 顶站仅 21m！位于 Thaynes 峡谷内，雪道规整流畅且 12/16 已开放压雪！坐 Thaynes 双人椅即可反复连刷！', tips: '🚜 今日已压雪！怎么到达：先坐 Bonanza / Silverlode 上 Summit House → 滑 Single Jack 到 Thaynes 底站 → 坐 Thaynes Lift 上顶即达！' },
+        { id: 'trail-thaynes-canyon', name: 'Thaynes Canyon (出峡谷)', cn: 'Thaynes 底 → Miners Camp', type: 'gentleBlue', expanded: true, isConnector: true, maxPitch: 17, avgPitch: 11, path: C(N.THAYNES_BASE, 638, 335, 645, 405, N.MINERS_CAMP), labelDy: 13, zone: '老城区 · Thaynes 返程', lift: 'Thaynes 底部出发', desc: '刷完 Keystone 后顺着 Thaynes 峡谷滑出，直接回到 Miners Camp（Silverlode / Motherlode 底站）！' },
 
-        { id: 'trail-home-run', name: 'Home Run (3.5mi 绿道)', cn: 'Homerun Full & Lower · 今日压雪', type: 'green', maxPitch: 10, avgPitch: 6, path: C(N.MINERS_CAMP, 510, 545, 420, 675, N.MV_BASE), labelDy: -7, zone: 'Mountain Village 侧 · 全山贯通', focus: '超长距离放松巡航回山脚', lift: 'Silverlode / Bonanza / PayDay 汇入', desc: '12/16 全段（Homerun Full & Lower）已开放且压雪！从 Miners Camp 一路顺滑 3.5 英里直达山脚。', tips: '🚜 今日已压雪！中下段可切 Lower Silver Skis (同样已压雪) 练蓝道再汇回。' },
-        { id: 'trail-silver-skis', name: 'Lower Silver Skis', cn: 'Home Run 旁压雪入门蓝', type: 'gentleBlue', maxPitch: 16, avgPitch: 11, path: C(N.HOMERUN_UPPER, 570, 625, 490, 725, N.HOMERUN_LOWER), labelDy: 14, zone: 'Mountain Village 侧 · 中下段', focus: '零压力绿转蓝分叉', lift: '从 Home Run 分叉并汇回', desc: '12/16 已开放且压雪！从 Home Run 分出来练一小段宽蓝再汇回绿道，心理零负担。', tips: '🚜 今日已压雪！' },
+        // SILVERLODE / SUMMIT HOUSE -> MINERS CAMP POD (OSM Verified!)
+        { id: 'trail-mels-alley', name: "Mel's Alley", cn: 'Summit House → Miners Camp (压雪)', type: 'gentleBlue', maxPitch: 17, avgPitch: 12, path: C(N.SUMMIT_HOUSE, 502, 305, 535, 392, N.MINERS_CAMP), labelDy: -7, zone: '老城区 · Silverlode', lift: 'Silverlode / Bonanza Express', desc: '12/16 已开放且压雪！从 Summit House 顺滑回 Miners Camp 的主力宽蓝。' },
+        { id: 'trail-parleys-park', name: "Parley's Park", cn: 'Summit House → Miners Camp (未压雪)', type: 'gentleBlue', expanded: true, maxPitch: 16, avgPitch: 11, path: C(N.SUMMIT_HOUSE, 474, 338, 514, 422, N.MINERS_CAMP), labelDy: 12, zone: '老城区 · Silverlode', lift: 'Silverlode / Motherlode Express', desc: '实测 OSM 从 Summit House 0m 到达 Silverlode 底站 (Miners Camp)！12/16 开放但未压雪。' },
+        { id: 'trail-claimjumper', name: 'Claimjumper (绿)', cn: 'Summit House 绿道回 Miners Camp', type: 'green', expanded: true, isConnector: true, maxPitch: 10, avgPitch: 7, path: C(N.SUMMIT_HOUSE, 576, 305, 610, 385, N.MINERS_CAMP), labelDy: -7, zone: '老城区 · Silverlode', lift: 'Silverlode Express', desc: '12/16 已压雪开放！从 Summit House 绕行回 Miners Camp 的宽阔绿道兜底路线。' },
+        { id: 'trail-assessment', name: 'Assessment', cn: 'Summit House → Miners Camp (压雪)', type: 'steeperBlue', expanded: true, maxPitch: 20, avgPitch: 14, path: C(N.SUMMIT_HOUSE, 554, 275, 588, 370, N.MINERS_CAMP), labelDy: -6, zone: '老城区 · Silverlode', lift: 'Silverlode Express', desc: '12/16 已压雪开放！从 Silverlode 顶出发并汇入 Claimjumper 回 Miners Camp。' },
 
-        // --- CANYONS CORE ---
-        { id: 'trail-copperhead', name: 'Copperhead', cn: 'Iron Mountain 流畅长蓝', type: 'steeperBlue', liftId: 'lift-tombstone', maxPitch: 21, avgPitch: 14, path: C(N.TOMBSTONE_TOP, 888, 325, 908, 468, N.TOMBSTONE_BASE), labelDy: -7, zone: 'Canyons 侧 · Iron Mountain', focus: '进阶流畅连弯', lift: 'Iron Mountain / Tombstone', desc: '12/16 Iron Mountain 区域 0/20 暂未开放。', tips: '今天在 Tombstone 侧请刷已压雪的 Red Pine Road & Another World。' },
-        { id: 'trail-silver-spur-rhapsody', name: 'Silver Spur → Rhapsody', cn: '含 South Fork · 林间豪宅区蓝道 (未压雪)', type: 'steeperBlue', expanded: true, liftId: 'lift-tombstone', maxPitch: 19, avgPitch: 13, path: C(N.TOMBSTONE_TOP, 932, 330, 954, 470, N.TOMBSTONE_BASE), labelDy: -6, zone: 'Canyons 侧 · Tombstone / Peak 5', focus: '蜿蜒林间风景 · 易起自然雪包', lift: 'Tombstone / Peak 5 Express', desc: '串联 Silver Spur → Rhapsody → South Fork 的风景中级线，穿过 Colony 豪宅区和雪道桥。但雪道偏窄且 12/16 未压雪，下午易起自然雪包 (Moguls)。', tips: '⚠️ 今日未压雪！想练平整走刃请滑旁边压雪的 Another World / Red Pine Road；想体验蜿蜒地形和轻微雪包可来滑一趟。' },
-        { id: 'trail-upper-crowning', name: 'Upper Crowning Glory', cn: 'Peak 5 顶部今日压雪蓝道', type: 'gentleBlue', expanded: true, isConnector: true, liftId: 'lift-peak5', maxPitch: 16, avgPitch: 11, path: Q(N.PEAK5_TOP, 1025, 138, N.TOMBSTONE_TOP), labelDy: -7, zone: 'Canyons 侧 · Peak 5', focus: '高海拔白杨林压雪宽蓝', lift: 'Peak 5 Express (慢速四人椅)', desc: '从 Peak 5 顶往左下的宽阔风景蓝道，穿行白杨林与松林，12/16 已开放且压雪！接下去可连 Tombstone 压雪道。', tips: '🚜 上段今日已压雪！但接在下面的 Middle Crowning Glory 今日未压雪，不想踩雪包的话可滑向 Red Pine Road / Another World。' },
-        { id: 'trail-red-pine-road', name: 'Red Pine Road', cn: '超长风景压雪缓蓝', type: 'gentleBlue', maxPitch: 14, avgPitch: 9, path: C(N.TOMBSTONE_TOP, 1005, 315, 1020, 455, N.TOMBSTONE_BASE), labelDy: -7, zone: 'Canyons 侧 · Tombstone', focus: '长距离连弯巡航', lift: 'Tombstone Express', desc: '12/16 已开放且压雪！整条道 80% 接近绿道级平缓坡度，中段展开成极宽压雪面。', tips: '🚜 今日已压雪！滑完到底坐 Over and Out 返回基地。' },
-        { id: 'trail-chicane', name: 'Chicane', cn: '去 Tombstone 慢速压雪道', type: 'gentleBlue', maxPitch: 13, avgPitch: 8, path: C(N.RED_PINE, 1120, 505, 1062, 548, N.TOMBSTONE_BASE), labelDy: -7, zone: 'Canyons 侧 · 连接道', focus: '长距离缓坡滑行', lift: 'Red Pine Lodge 出发', desc: '12/16 已开放且压雪！从 Red Pine Lodge 去往 Tombstone Express 必经缓蓝。', tips: '🚜 今日已压雪！' },
-        { id: 'trail-high-meadow', name: 'High Meadow (Mellow Moose)', cn: '半山独立压雪新手绿道区', type: 'green', maxPitch: 10, avgPitch: 7, path: C(N.HIGH_MEADOW_TOP, 1066, 385, 1102, 442, N.RED_PINE), labelDy: 14, zone: 'Canyons 侧 · High Meadow', focus: '新手热身控速', lift: 'High Meadow Lift', desc: '12/16 Mellow Moose 与 Sweet Pea 均已开放且压雪！宽阔平缓且安全。', tips: '⚠️ 今日 Doc\'s Run 未开，滑完回 Red Pine 坐 Red Pine Gondola 下山。' },
-        { id: 'trail-kokopelli', name: 'Kokopelli', cn: 'Saddleback 今日主力压雪蓝', type: 'gentleBlue', maxPitch: 17, avgPitch: 11, path: C(N.SADDLEBACK_TOP, 1172, 212, 1132, 268, N.HIGH_MEADOW_TOP), labelDy: -7, zone: 'Canyons 侧 · Saddleback', focus: '绿转蓝过渡 · 今日主力替代 Snow Dancer', lift: 'Saddleback Express', desc: '12/16 已开放且压雪！因为 Snow Dancer 今日未开，Kokopelli + Mainline 是 Saddleback 最稳的压雪宽蓝组合，后半段直接汇入 High Meadow 绿道！', tips: '🚜 今日已压雪！最开头约 17°，稳稳搓过去后非常平缓。' },
-        { id: 'trail-mainline', name: 'Mainline', cn: 'Saddleback 今日压雪蓝道', type: 'gentleBlue', expanded: true, maxPitch: 16, avgPitch: 11, path: C(N.SADDLEBACK_TOP, 1256, 252, 1246, 358, N.RED_PINE), labelDy: -6, zone: 'Canyons 侧 · Saddleback', focus: 'Saddleback 直回 Red Pine 压雪蓝', lift: 'Saddleback Express', desc: '12/16 已开放且压雪！Snow Dancer 未开期间，滑 Mainline 可直接流畅回到 Red Pine Lodge / Saddleback 缆车口连刷！', tips: '🚜 今日已压雪！与 Kokopelli 搭配刷效率极高。' },
-        { id: 'trail-snow-dancer', name: 'Snow Dancer', cn: '练习蓝道教科书 (12/16 未开)', type: 'gentleBlue', maxPitch: 15, avgPitch: 11, path: C(N.SADDLEBACK_TOP, 1308, 248, 1304, 355, N.RED_PINE), labelDy: -7, zone: 'Canyons 侧 · Saddleback', focus: '绿转蓝 / 平行式走刃', lift: 'Saddleback Express', desc: '经典教科书宽蓝道，但 12/16 官网实况显示尚未开放（已自动灰显）。', tips: '今天在 Saddleback 请改刷已压雪的 Kokopelli 和 Mainline；或去老城区刷已压雪的 Keystone！' },
-        { id: 'trail-eclipse-conn', name: 'Echo → Eclipse → Flume', cn: '去 Super Condor 连接道', type: 'gentleBlue', maxPitch: 16, avgPitch: 11, path: C(N.SUN_PEAK_BASE, 1396, 492, 1430, 520, N.SUPER_CONDOR_B), labelDy: -7, zone: 'Canyons 侧 · 外围连接', focus: '连接 Super Condor 底部', lift: 'Orange Bubble Express', desc: '12/16 暂未开放（Condor 区域 0/33）。', tips: '待 Condor 区域开放后通行。' },
-        { id: 'trail-boa', name: 'Upper & Lower Boa', cn: '超长宽平大回转蓝道', type: 'steeperBlue', maxPitch: 20, avgPitch: 13, path: C(N.SUPER_CONDOR_T, 1510, 295, 1515, 428, N.SUPER_CONDOR_B), labelDy: -7, zone: 'Canyons 侧 · Super Condor', focus: '大回转走刃提速', lift: 'Super Condor Express', desc: '12/16 Condor 区域 0/33 暂未开放。', tips: '开放后是 Canyons 最爽的长宽蓝之一。' },
+        // MCCONKEY'S / GEORGEANNA (OSM Verified!)
+        { id: 'trail-mid-mtn-meadows', name: 'Mid-Mtn Meadows', cn: 'Summit House → McConkey\'s 底', type: 'gentleBlue', expanded: true, isConnector: true, maxPitch: 14, avgPitch: 9, path: Q(N.SUMMIT_HOUSE, 300, 232, N.MCCONKEYS_BASE), labelDy: -7, zone: '老城区 · 联通 McConkey\'s', lift: 'Bonanza / Silverlode 顶出发', desc: '12/16 已开放（未压雪），从 Summit House 横切前往 McConkey\'s Express 底站。' },
+        { id: 'trail-mcconkeys-bowl', name: "McConkey's Bowl", cn: '高海拔双黑粉雪碗', type: 'black', expanded: true, maxPitch: 34, avgPitch: 25, path: C(N.MCCONKEYS_TOP, 54, 185, 92, 260, N.MCCONKEYS_BASE), labelDy: -7, zone: '老城区 · McConkey\'s', lift: "McConkey's Express", desc: '12/16 已开放（双黑非压雪），标志性高海拔粉雪碗。' },
+        { id: 'trail-georgeanna', name: 'Georgeanna', cn: 'McConkey\'s 风景压雪蓝', type: 'steeperBlue', expanded: true, maxPitch: 21, avgPitch: 14, path: C(N.MCCONKEYS_TOP, 215, 148, 222, 228, N.MCCONKEYS_BASE), labelDy: -7, zone: '老城区 · McConkey\'s', lift: "McConkey's Express", desc: '12/16 已开放且压雪！从 McConkey\'s 顶沿着壮阔山脊滑回底站，风景极美！' },
 
-        // --- EXPANDED CONNECTORS & ADVANCED ---
-        { id: 'trail-payday-to-bonanza', name: 'Bonanza Access (绿)', cn: 'PayDay → Bonanza 压雪联通', type: 'green', expanded: true, isConnector: true, maxPitch: 11, avgPitch: 7, path: Q(N.PAYDAY_TOP, 234, 412, N.BONANZA_BASE), labelDy: -6, zone: '老城区 · 扩展联通', focus: '从 PayDay 切往 Bonanza 区', lift: 'PayDay Express', desc: '12/16 已开放且压雪！连接 PayDay 顶部与 Bonanza 中转区的平缓绿道。', tips: '🚜 今日已压雪！' },
-        { id: 'trail-quit-n-time', name: "Quit'N Time (滑去主街)", cn: '直达 Main Street', type: 'gentleBlue', expanded: true, isConnector: true, maxPitch: 17, avgPitch: 11, path: C(N.BONANZA_BASE, 128, 565, 62, 700, N.TOWN_BASE), labelDy: -7, zone: '老城区 · 联通主街', focus: '滑进历史主街吃午饭', lift: 'Bonanza / Town Lift', desc: '12/16 暂未开放。开放后可直滑 Park City 历史主街！', tips: '目前去主街建议坐免费公交。' },
-        { id: 'trail-claimjumper', name: 'Claimjumper (绿道)', cn: 'Silverlode 压雪兜底绿道', type: 'green', expanded: true, isConnector: true, maxPitch: 10, avgPitch: 7, path: C(N.SILVERLODE_TOP, 654, 255, 644, 360, N.MINERS_CAMP), labelDy: 13, zone: '老城区 · Silverlode', focus: 'Keystone 旁零压力绿道兜底', lift: 'Silverlode Express', desc: '12/16 已开放且压雪！从 Silverlode 顶绕行回 Miners Camp 的宽阔绿道。', tips: '🚜 今日已压雪！刷 Keystone 腿酸了随时切这条放松。' },
-        { id: 'trail-broadway', name: 'Broadway (联通道)', cn: 'King Con → 山脚基地', type: 'green', expanded: true, isConnector: true, maxPitch: 12, avgPitch: 8, path: C(N.KING_CON_BASE, 412, 608, 382, 702, N.MV_BASE), labelDy: 13, zone: '老城区 · King Con', focus: 'King Con 滑回山脚', lift: 'King Con Express', desc: '12/16 暂未开放（King Con 区域 0/28）。', tips: '今天从半山回山脚请走已压雪的 Home Run！' },
-        { id: 'trail-drift', name: 'Drift (跨区联通)', cn: 'Miners Camp → King Con', type: 'gentleBlue', expanded: true, isConnector: true, maxPitch: 14, avgPitch: 9, path: Q(N.MINERS_CAMP, 504, 486, N.KING_CON_BASE), labelDy: -7, zone: '老城区 · 扩展联通', focus: '快速横切去 King Con / Motherlode', lift: 'Miners Camp 出发', desc: '12/16 暂未开放（King Con 区域未开）。', tips: '去 Motherlode 可经 Silverlode 顶绕行。' },
-        { id: 'trail-parleys-park', name: "Parley's Park", cn: 'Bonanza / Silverlode 蓝道 (未压雪)', type: 'gentleBlue', expanded: true, maxPitch: 16, avgPitch: 11, path: C(N.BONANZA_TOP, 152, 285, 152, 392, N.BONANZA_BASE), labelDy: -7, zone: '老城区 · Bonanza/Silverlode', focus: '中段非压雪蓝道', lift: 'Bonanza Express', desc: '12/16 已开放，但今日未压雪 (Ungroomed)！如果想滑平整面条雪，优先去压雪的 Bonanza 绿道、Georgeanna 或 Keystone。', tips: '⚠️ 今日未压雪，可能有雪包/碎雪。' },
-        { id: 'trail-single-jack', name: 'Single Jack', cn: 'Motherlode 进阶陡蓝 (未压雪)', type: 'steeperBlue', expanded: true, maxPitch: 25, avgPitch: 18, path: C(N.MOTHERLODE_TOP, 518, 255, 492, 395, N.KING_CON_BASE), labelDy: 13, zone: '老城区 · Motherlode', focus: '陡蓝进阶 / 非压雪短弯', lift: 'Motherlode Express', desc: '12/16 已开放（未压雪）！局部坡度约 25°，适合练非压雪进阶控速。', tips: '⚠️ 今日未压雪，新手勿入。' },
-        { id: 'trail-mcconkeys-bowl', name: "McConkey's Bowl", cn: '高海拔双黑粉雪碗 (今日开放)', type: 'black', expanded: true, maxPitch: 34, avgPitch: 25, path: C(N.MCCONKEYS_TOP, 54, 155, 102, 205, N.BONANZA_TOP), labelDy: -7, zone: '老城区 · McConkey\'s', focus: '非压雪双黑粉雪碗', lift: "McConkey's Express", desc: '12/16 已开放（未压雪）！Park City 标志性高海拔双黑碗区，最大坡度 34°。', tips: '⚠️ 双黑非压雪，仅限高阶滑手。' },
-        { id: 'trail-day-break', name: 'Day Break (后山蓝)', cn: 'Dreamscape → Iron Mtn', type: 'gentleBlue', expanded: true, isConnector: true, maxPitch: 18, avgPitch: 12, path: C(N.DREAMSCAPE_TOP, 904, 290, 892, 440, N.IRON_MTN_BASE), labelDy: 13, zone: '后山 · Dreamscape', focus: '人少超长压雪蓝道', lift: 'Dreamscape / Dreamcatcher', desc: '12/16 Dreamscape 区域 0/32 暂未开放。', tips: '开放后周末避开人群秘密基地。' },
-        { id: 'trail-docs-run', name: "Doc's Run (回山脚)", cn: 'Sun Peak → Canyons 基地', type: 'steeperBlue', expanded: true, isConnector: true, maxPitch: 19, avgPitch: 13, path: C(N.SUN_PEAK_BASE, 1336, 550, 1308, 648, N.CANYONS_BASE), labelDy: 13, zone: 'Canyons 侧 · 回基地主干', focus: '滑回 Canyons 山脚', lift: 'Orange Bubble / Raptor Way', desc: '12/16 暂未开放！今日下山回 Canyons Village 请直接坐 Red Pine Gondola (Download)。', tips: '开放后是 Canyons 滑回山脚的主干宽蓝。' },
-        { id: 'trail-raptor-way', name: 'Raptor Way (压雪联通)', cn: 'Red Pine → Lookout', type: 'gentleBlue', expanded: true, isConnector: true, maxPitch: 14, avgPitch: 9, path: Q(N.RED_PINE, 1274, 444, N.SUN_PEAK_BASE), labelDy: -7, zone: 'Canyons 侧 · OBX/Saddleback', focus: '平缓压雪联通道', lift: 'Red Pine / Orange Bubble', desc: '12/16 已开放且压雪！连接 Red Pine 与 Orange Bubble 顶 / Lookout Cabin。', tips: '🚜 今日已压雪！但下方 Doc\'s Run 今日未开。' },
-        { id: 'trail-retreat', name: 'Retreat (缓滑回基地)', cn: '下段缓坡绕行', type: 'green', expanded: true, isConnector: true, maxPitch: 11, avgPitch: 7, path: C(N.DOCS_RUN_MID, 1378, 650, 1365, 718, N.CANYONS_BASE), labelDy: 14, zone: 'Canyons 侧 · 回基地末段', focus: '绕开 Doc\'s Run 末段', lift: 'Doc\'s Run 中段分叉', desc: '12/16 暂未开放。', tips: '开放后下段接近绿道坡度。' },
-        { id: 'trail-willow-draw', name: 'Willow Draw (回基地)', cn: 'Super Condor 返程', type: 'gentleBlue', expanded: true, isConnector: true, maxPitch: 16, avgPitch: 9, path: C(N.SUPER_CONDOR_B, 1442, 642, 1385, 712, N.CANYONS_BASE), labelDy: 14, zone: 'Canyons 侧 · Condor', focus: '从 Super Condor 滑回基地', lift: 'Super Condor 底部出发', desc: '12/16 Condor 区域 0/33 暂未开放。', tips: '开放后中段有平坡/拖牵绳。' },
-        { id: 'trail-another-world', name: 'Another World', cn: 'Tombstone 今日压雪宝藏蓝', type: 'steeperBlue', expanded: true, maxPitch: 19, avgPitch: 13, path: C(N.TOMBSTONE_TOP, 1055, 295, 1068, 435, N.TOMBSTONE_BASE), labelDy: 13, zone: 'Canyons 侧 · Tombstone', focus: '比 Red Pine Road 更有节奏感的压雪长蓝', lift: 'Tombstone Express', desc: '12/16 已开放且压雪！就在 Red Pine Road 旁边，人少、坡度更利落，今天必刷！', tips: '🚜 今日已压雪！滑完 Red Pine Road 下一趟立刻切这条！' },
-        { id: 'trail-harmony', name: 'Harmony (Peak 5)', cn: 'Peak 5 蓝道', type: 'steeperBlue', expanded: true, maxPitch: 21, avgPitch: 15, path: C(N.PEAK5_TOP, 1058, 172, 1054, 255, N.HIGH_MEADOW_TOP), labelDy: -7, zone: 'Canyons 侧 · Peak 5', focus: '林间视野蓝道', lift: 'Peak 5 Express', desc: '12/16 暂未开放（同区 Upper Crowning Glory 已压雪开放）。', tips: '待开放后可连刷树林与宽蓝。' },
-        { id: 'trail-apex-ridge', name: 'Apex Ridge', cn: 'Sun Peak 山脊蓝道', type: 'steeperBlue', expanded: true, maxPitch: 20, avgPitch: 14, path: C(N.SUN_PEAK_TOP, 1396, 255, 1400, 360, N.SUN_PEAK_BASE), labelDy: -7, zone: 'Canyons 侧 · Sun Peak', focus: '高视野山脊连弯', lift: 'Sun Peak Express', desc: '12/16 暂未开放。', tips: '大晴天开放后拍照极出片。' },
-        { id: 'trail-9990-chutes', name: 'Red Pine Chutes (9990)', cn: '9,990ft 今日开放双黑陡坡', type: 'black', expanded: true, maxPitch: 37, avgPitch: 29, path: C(N.PEAK_9990_TOP, 1218, 92, 1212, 134, N.SADDLEBACK_TOP), labelDy: -7, zone: 'Canyons 侧 · 9990', focus: '极限双黑陡坡 / 粉雪槽', lift: '9990 Express', desc: '12/16 已开放（未压雪）！含 Red Pine Chutes、Upper/Lower East Face、94 Turns、Magic Line 等全套双黑陡坡！', tips: '⚠️ 纯专家双黑区，无压雪道！' }
+        // KING CON POD (OSM Verified: King Con Run goes King Con Top -> Miners Camp!)
+        { id: 'trail-king-con-run', name: 'King Con Run', cn: 'King Con 顶 → Miners Camp', type: 'gentleBlue', maxPitch: 16, avgPitch: 11, path: C(N.KING_CON_TOP, 545, 405, 578, 438, N.MINERS_CAMP), labelDy: -6, zone: '老城区 · King Con', lift: 'King Con Express', desc: '12/16 King Con 区域 0/28 暂未开放。' },
+        { id: 'trail-broadway', name: 'Broadway (绿)', cn: 'King Con → 山脚基地', type: 'green', expanded: true, isConnector: true, maxPitch: 12, avgPitch: 8, path: C(N.KING_CON_BASE, 425, 712, 365, 776, N.MV_BASE), labelDy: 13, zone: '老城区 · King Con', lift: 'King Con Express', desc: '12/16 暂未开放。' },
+        { id: 'trail-drift', name: 'Drift (联通)', cn: 'Miners Camp → King Con 底', type: 'gentleBlue', expanded: true, isConnector: true, maxPitch: 14, avgPitch: 9, path: C(N.MINERS_CAMP, 588, 542, 536, 592, N.KING_CON_BASE), labelDy: 13, zone: '老城区 · 联通', lift: 'Miners Camp 出发', desc: '12/16 暂未开放（King Con 未开）。' },
+
+        // --- CANYONS TRAILS (100% OSM Verified!) ---
+        { id: 'trail-chicane', name: 'Chicane', cn: 'Red Pine → Tombstone 谷底', type: 'gentleBlue', maxPitch: 13, avgPitch: 8, path: C(N.RED_PINE, 1150, 520, 1085, 562, N.TOMBSTONE_BASE), labelDy: -7, zone: 'Canyons 侧 · 连接道', lift: 'Red Pine Lodge 出发', desc: '12/16 已压雪开放！从 Red Pine Lodge 去往 Tombstone 谷底必经缓蓝。' },
+        { id: 'trail-red-pine-road', name: 'Red Pine Road', cn: 'Tombstone 顶 → Red Pine (压雪)', type: 'gentleBlue', maxPitch: 14, avgPitch: 9, path: C(N.TOMBSTONE_TOP, 1142, 320, 1185, 402, N.RED_PINE), labelDy: -7, zone: 'Canyons 侧 · Tombstone', lift: 'Tombstone Express', desc: '实测 OSM 终点直回 Red Pine Lodge (59m)！12/16 已压雪开放，80% 接近绿道坡度！' },
+        { id: 'trail-another-world', name: 'Another World', cn: 'Tombstone 顶 → Tombstone 底 (压雪)', type: 'steeperBlue', maxPitch: 19, avgPitch: 13, path: C(N.TOMBSTONE_TOP, 1105, 392, 1090, 512, N.TOMBSTONE_BASE), labelDy: 13, zone: 'Canyons 侧 · Tombstone', lift: 'Tombstone Express', desc: '实测 OSM 0m 回到 Tombstone 底站！12/16 已压雪开放，人少坡度利落，高效连刷！' },
+
+        // PEAK 5 & 9990 POD (OSM Verified: Silver Spur enters Peak 5/9990 Base; Rhapsody/South Fork exits to Tombstone Base!)
+        { id: 'trail-silver-spur', name: 'Silver Spur (进 Peak 5)', cn: 'Tombstone 顶 → Peak 5/9990 底', type: 'steeperBlue', expanded: true, isConnector: true, maxPitch: 18, avgPitch: 13, path: Q(N.TOMBSTONE_TOP, 1038, 312, N.PEAK5_9990_BASE), labelDy: -6, zone: 'Canyons 侧 · Tombstone/Peak 5', lift: 'Tombstone Express', desc: '实测 OSM 从 Tombstone 顶直达 Peak 5 & 9990 共享底站 (52m)！12/16 已开放（未压雪，易有雪包）。' },
+        { id: 'trail-upper-crowning', name: 'Upper Crowning Glory', cn: 'Peak 5 顶 → Peak 5 底 (压雪)', type: 'gentleBlue', expanded: true, maxPitch: 16, avgPitch: 11, path: C(N.PEAK5_TOP, 940, 225, 954, 325, N.PEAK5_9990_BASE), labelDy: -7, zone: 'Canyons 侧 · Peak 5', lift: 'Peak 5 (慢速四人椅)', desc: '12/16 Peak 5 唯一压雪蓝道！穿行高海拔白杨林，宽阔舒服，但下段 Middle Crowning 未压雪。' },
+        { id: 'trail-9990-chutes', name: 'Red Pine Chutes (9990)', cn: '9,990ft 双黑陡坡', type: 'black', expanded: true, maxPitch: 37, avgPitch: 29, path: C(N.PEAK_9990_TOP, 1164, 195, 1120, 305, N.PEAK5_9990_BASE), labelDy: 13, zone: 'Canyons 侧 · 9990', lift: '9990 Express', desc: '12/16 已开放（双黑非压雪）！全区极陡粉雪槽，纯专家领域。' },
+        { id: 'trail-rhapsody-south-fork', name: 'Rhapsody → South Fork', cn: 'Peak 5/9990 底 → Tombstone 底', type: 'steeperBlue', expanded: true, isConnector: true, maxPitch: 19, avgPitch: 13, path: C(N.PEAK5_9990_BASE, 978, 458, 978, 535, N.TOMBSTONE_BASE), labelDy: -7, zone: 'Canyons 侧 · Peak 5 返程', lift: 'Peak 5 / 9990 底出发', desc: '实测 OSM 从 Peak 5 / 9990 底站蜿蜒穿过豪宅区与雪道桥滑回 Tombstone 谷底！12/16 开放但未压雪。' },
+
+        // IRON MOUNTAIN & DREAMSCAPE (OSM Verified: Copperhead is on Iron Mtn, Harmony is on Dreamscape -> Iron Mtn!)
+        { id: 'trail-copperhead', name: 'Copperhead', cn: 'Iron Mtn 顶 → Iron Mtn 底', type: 'steeperBlue', maxPitch: 21, avgPitch: 14, path: C(N.IRON_MTN_TOP, 855, 345, 868, 468, N.IRON_MTN_BASE), labelDy: 13, zone: 'Canyons 侧 · Iron Mountain', lift: 'Iron Mountain Express', desc: '实测 OSM 位于 Iron Mountain Express 上（终点 0m 到 Iron Mtn 底站）！12/16 Iron Mountain 0/20 未开。' },
+        { id: 'trail-day-break', name: 'Day Break', cn: 'Dreamscape 长压雪蓝', type: 'gentleBlue', expanded: true, maxPitch: 18, avgPitch: 12, path: C(N.DREAMSCAPE_TOP, 932, 245, 935, 342, N.DREAMSCAPE_BASE), labelDy: 12, zone: '后山 · Dreamscape', lift: 'Dreamscape / Dreamcatcher', desc: '12/16 Dreamscape 0/32 未开。' },
+        { id: 'trail-harmony', name: 'Harmony (出 Dreamscape)', cn: 'Dreamscape 底 → Iron Mtn 底', type: 'steeperBlue', expanded: true, isConnector: true, maxPitch: 20, avgPitch: 14, path: Q(N.DREAMSCAPE_BASE, 875, 502, N.IRON_MTN_BASE), labelDy: 13, zone: '后山 · Dreamscape 返程', lift: 'Dreamcatcher / Dreamscape', desc: '实测 OSM 连接 Dreamcatcher/Dreamscape 回到 Iron Mountain 底部！12/16 未开。' },
+
+        // HIGH MEADOW / SADDLEBACK / ORANGE BUBBLE / BASE RETURNS (OSM Verified!)
+        { id: 'trail-high-meadow', name: 'Mellow Moose / High Meadow', cn: '半山压雪新手绿道区', type: 'green', maxPitch: 10, avgPitch: 7, path: C(N.HIGH_MEADOW_TOP, 1278, 412, 1255, 452, N.RED_PINE), labelDy: 14, zone: 'Canyons 侧 · High Meadow', lift: 'High Meadow Express', desc: '12/16 Mellow Moose & Sweet Pea 压雪开放！宽阔平缓安全。' },
+        { id: 'trail-kokopelli', name: 'Kokopelli', cn: 'Saddleback 顶 → High Meadow 顶 (压雪)', type: 'gentleBlue', maxPitch: 17, avgPitch: 11, path: C(N.SADDLEBACK_TOP, 1295, 212, 1315, 275, N.HIGH_MEADOW_TOP), labelDy: -7, zone: 'Canyons 侧 · Saddleback', lift: 'Saddleback Express', desc: '实测 OSM 从 Saddleback 顶 (0m) 滑向 High Meadow 顶 / Orange Bubble 顶！12/16 已压雪开放，Snow Dancer 未开期间主力替代道！' },
+        { id: 'trail-mainline', name: 'Mainline', cn: 'High Meadow/OBX 顶 → Red Pine (压雪)', type: 'gentleBlue', maxPitch: 16, avgPitch: 11, path: Q(N.ORANGE_BUBBLE_T, 1308, 442, N.RED_PINE), labelDy: 13, zone: 'Canyons 侧 · OBX / Saddleback', lift: 'Orange Bubble / Saddleback', desc: '实测 OSM 连接 Orange Bubble / High Meadow 顶回到 Red Pine Lodge (65m)！12/16 已压雪开放！' },
+        { id: 'trail-snow-dancer', name: 'Snow Dancer', cn: '教科书宽蓝 (12/16 未开)', type: 'gentleBlue', maxPitch: 15, avgPitch: 11, path: C(N.SADDLEBACK_TOP, 1185, 265, 1182, 372, N.RED_PINE), labelDy: -7, zone: 'Canyons 侧 · Saddleback', lift: 'Saddleback Express', desc: '12/16 暂未开放（已自动灰显），今日请改刷 Kokopelli + Mainline！' },
+        { id: 'trail-raptor-way', name: 'Raptor Way (压雪)', cn: 'Over and Out 顶 → Red Pine / 回基地', type: 'gentleBlue', expanded: true, isConnector: true, maxPitch: 14, avgPitch: 9, path: Q(N.OVER_OUT_TOP, 1205, 565, N.RED_PINE), labelDy: -6, zone: 'Canyons 侧 · 连接道', lift: 'Over and Out 顶出发', desc: '12/16 已压雪开放！实测 OSM 位于 Over and Out 顶站附近衔接回主干。' },
+        { id: 'trail-retreat', name: 'Retreat (缓滑回基地)', cn: 'Over and Out 顶 → Canyons 基地', type: 'green', expanded: true, isConnector: true, maxPitch: 11, avgPitch: 7, path: C(N.OVER_OUT_TOP, 1218, 725, 1264, 755, N.CANYONS_BASE), labelDy: 14, zone: 'Canyons 侧 · 回基地', lift: 'Over and Out 顶出发', desc: '实测 OSM 从 Over and Out 顶平缓滑回 Canyons 基地！12/16 暂未开放。' },
+        { id: 'trail-docs-run', name: "Doc's Run (回基地蓝)", cn: 'Sun Peak 底 → Canyons 基地', type: 'steeperBlue', expanded: true, isConnector: true, maxPitch: 19, avgPitch: 13, path: C(N.SUN_PEAK_BASE, 1392, 622, 1365, 702, N.CANYONS_BASE), labelDy: 13, zone: 'Canyons 侧 · 回基地', lift: 'Orange Bubble / Sun Peak', desc: '12/16 暂未开放！今日回 Canyons 基地请坐 Red Pine Gondola 下山。' },
+        { id: 'trail-eclipse-conn', name: 'Echo → Eclipse → Flume', cn: 'OBX 顶 → Sun Peak → Condor 底', type: 'gentleBlue', maxPitch: 16, avgPitch: 11, path: C(N.ORANGE_BUBBLE_T, 1458, 445, 1495, 505, N.SUPER_CONDOR_B), labelDy: -7, zone: 'Canyons 侧 · 外围连接', lift: 'Orange Bubble Express', desc: '12/16 暂未开放（Condor 0/33）。' },
+        { id: 'trail-apex-ridge', name: 'Apex Ridge', cn: 'Sun Peak 顶 → Condor 底', type: 'steeperBlue', expanded: true, maxPitch: 20, avgPitch: 14, path: C(N.SUN_PEAK_TOP, 1455, 295, 1468, 432, N.SUPER_CONDOR_B), labelDy: -7, zone: 'Canyons 侧 · Sun Peak', lift: 'Sun Peak / Super Condor', desc: '12/16 暂未开放。' },
+        { id: 'trail-boa', name: 'Upper & Lower Boa', cn: '超长宽平大回转蓝道', type: 'steeperBlue', maxPitch: 20, avgPitch: 13, path: C(N.SUPER_CONDOR_T, 1572, 305, 1575, 438, N.SUPER_CONDOR_B), labelDy: -7, zone: 'Canyons 侧 · Super Condor', lift: 'Super Condor Express', desc: '12/16 Condor 0/33 暂未开放。' },
+        { id: 'trail-willow-draw', name: 'Willow Draw (回基地)', cn: 'Super Condor 底 → Canyons 基地', type: 'gentleBlue', expanded: true, isConnector: true, maxPitch: 16, avgPitch: 9, path: C(N.SUPER_CONDOR_B, 1488, 668, 1412, 740, N.CANYONS_BASE), labelDy: 14, zone: 'Canyons 侧 · 外围返程', lift: 'Super Condor 底部出发', desc: '12/16 Condor 0/33 未开。开放后中段有平坡/拖牵绳。' }
       ],
 
       transfers: [
-        { id: 'transfer-quicksilver', name: '🚠 Quicksilver Gondola (双向跨山 · 8.5分)', cn: '唯一山上跨山缆车', type: 'transfer', mode: 'gondola', path: Q(N.MINERS_CAMP, 682, 378, N.QUICKSILVER_EAST), labelDy: -9, zone: '山上跨区穿梭', desc: '连接 Miners Camp 与 Iron Mountain 上方的双向跨山缆车（12/16 Iron Mountain 0/20 未开）。', tips: '⚠️ 今天请改坐免费 101 路公交往返老城区刷 Keystone！' },
-        { id: 'transfer-chrome-alley', name: '⛷️ Chrome Alley', cn: 'Iron Mtn 顶 → Quicksilver 站', type: 'transfer', mode: 'ski', maxPitch: 18, avgPitch: 12, path: C(N.IRON_MTN_TOP, 756, 278, 756, 315, N.QUICKSILVER_EAST), labelDy: -7, zone: '山上跨区 (右→左)', desc: '12/16 Iron Mountain 区域未开放。', tips: '仅 Canyons → 老城区方向需要。' },
-        { id: 'transfer-ski-to-tombstone', name: '⛷️ 出站直滑进 Canyons → Tombstone', cn: 'Quicksilver 下站 → Tombstone 底', type: 'transfer', mode: 'ski', maxPitch: 17, avgPitch: 11, path: C(N.QUICKSILVER_EAST, 855, 422, 925, 502, N.TOMBSTONE_BASE), labelDy: -7, zone: '山上跨区 (左→右)', desc: '12/16 Iron Mountain 区域未开放。', tips: '开放后从老城区坐 Quicksilver 下车直接沿此道滑进 Tombstone！' },
-        { id: 'transfer-bus', name: '🚌 免费公交 101 路 / 酒店摆渡车（12/16 跨区必选 · 10分钟）', cn: '地面山谷双向直达', type: 'transfer', mode: 'bus', path: C(N.MV_BASE, 640, 895, 1110, 895, N.WALDORF), labelDy: -9, zone: '地面山谷穿梭', desc: '12/16 Iron Mountain 未开，这是往返华尔道夫与老城区刷 Keystone 的唯一且最快方式！车上有雪板架，完全免费。', tips: '华尔道夫先问前台免费摆渡车，或坐 105 / Connect 到 Transit Hub 换免费 101 路（别坐 10X 快线）。' }
+        { id: 'transfer-quicksilver', name: '🚠 Quicksilver Gondola (双向跨山 · 8.5分)', cn: '唯一山上跨山缆车', type: 'transfer', mode: 'gondola', path: Q(N.MINERS_CAMP, 700, 398, N.QUICKSILVER_EAST), labelDy: -9, zone: '山上跨区穿梭', desc: '连接 Miners Camp 与 Iron Mountain 上方的双向跨山缆车（12/16 Iron Mountain 0/20 未开）。' },
+        { id: 'transfer-chrome-alley', name: '⛷️ Chrome Alley', cn: 'Iron Mtn 顶 → Quicksilver 站', type: 'transfer', mode: 'ski', maxPitch: 18, avgPitch: 12, path: C(N.IRON_MTN_TOP, 756, 278, 756, 320, N.QUICKSILVER_EAST), labelDy: -7, zone: '山上跨区 (右→左)', desc: '实测 OSM 从 Iron Mountain 顶进 Quicksilver 站！12/16 未开。' },
+        { id: 'transfer-ski-to-tombstone', name: '⛷️ 出站直滑进 Canyons → Tombstone', cn: 'Quicksilver 下站 → Tombstone 底', type: 'transfer', mode: 'ski', maxPitch: 17, avgPitch: 11, path: C(N.QUICKSILVER_EAST, 882, 438, 955, 515, N.TOMBSTONE_BASE), labelDy: -7, zone: '山上跨区 (左→右)', desc: '12/16 Iron Mountain 未开。开放后从老城区坐 Quicksilver 下车直接沿此滑进 Tombstone！' },
+        { id: 'transfer-bus', name: '🚌 免费公交 101 路 / 酒店摆渡车（12/16 跨区必选 · 10分钟）', cn: '地面山谷双向直达', type: 'transfer', mode: 'bus', path: C(N.MV_BASE, 660, 912, 1140, 912, N.WALDORF), labelDy: -9, zone: '地面山谷穿梭', desc: '12/16 Iron Mountain 未开，往返老城区刷 Keystone 最快且唯一方式！' }
       ]
     };
 
     const GUIDED_ROUTES = {
       keystone: {
-        title: '⭐ 老城区刷 Keystone 压雪蓝道 (今日最推)',
-        subtitle: '12/16 全程已开放且压雪！Keystone + Mel\'s Alley + Assessment + Home Run',
+        title: '⭐ 老城区 Thaynes 刷 Keystone (OSM 实测路线)',
+        subtitle: 'Crescent → Bonanza → Summit House → Single Jack → Thaynes Lift → Keystone 🚜',
         requiresExpanded: true,
         focusZone: 'mv',
-        callout: '🚜 今日实况精选：Snow Dancer 与 King Con 都没开，但老城区 Silverlode 的 Keystone、Mel\'s Alley、Claimjumper 和 Assessment 全部开放且压雪！宽平丝滑、练功体验拉满！',
-        highlightIds: ['hub-mv-base', 'lift-crescent', 'lift-payday', 'trail-payday-to-bonanza', 'lift-bonanza', 'hub-miners-camp', 'lift-silverlode', 'trail-keystone', 'trail-mels-alley', 'trail-claimjumper', 'trail-assessment', 'trail-home-run', 'trail-silver-skis'],
+        callout: '🧭 真实走法纠正：Keystone 是在 Thaynes 双人椅上（不是 Silverlode）！先坐 Bonanza 或 Silverlode 上 Summit House → 滑 Single Jack 到 Thaynes 底站 → 坐 Thaynes Lift 即可连刷今日压雪的 Keystone！',
+        highlightIds: ['hub-mv-base', 'lift-crescent', 'hub-bonanza-base', 'lift-bonanza', 'hub-summit-house', 'trail-single-jack', 'hub-thaynes-base', 'lift-thaynes', 'trail-keystone', 'trail-thaynes-canyon', 'hub-miners-camp', 'lift-silverlode', 'trail-mels-alley', 'trail-home-run-upper', 'trail-home-run'],
         flowSpecs: [
-          { id: 'lift-crescent', dir: 'forward' }, { id: 'lift-silverlode', dir: 'forward' },
-          { id: 'trail-keystone', dir: 'forward' }, { id: 'trail-home-run', dir: 'forward' }
+          { id: 'lift-crescent', dir: 'forward' }, { id: 'lift-bonanza', dir: 'forward' },
+          { id: 'trail-single-jack', dir: 'forward' }, { id: 'lift-thaynes', dir: 'forward' },
+          { id: 'trail-keystone', dir: 'forward' }, { id: 'trail-thaynes-canyon', dir: 'forward' }
         ],
-        stepBadges: [{ n: 1, x: 360, y: 654 }, { n: 2, x: 595, y: 300 }, { n: 3, x: 525, y: 300 }, { n: 4, x: 448, y: 622 }],
+        stepBadges: [{ n: 1, x: 318, y: 655 }, { n: 2, x: 392, y: 362 }, { n: 3, x: 518, y: 232 }, { n: 4, x: 572, y: 185 }, { n: 5, x: 626, y: 185 }, { n: 6, x: 636, y: 365 }],
         steps: [
-          { mode: '公交', text: '从华尔道夫坐免费 101 路公交（约 10 分钟）直达 Mountain Village 老城区基地' },
-          { mode: '缆车', text: '坐 Crescent 或 PayDay → Bonanza Access 上山汇入 Miners Camp，乘 Silverlode Express 上顶' },
-          { mode: '压雪蓝', text: '连刷口碑宽蓝 ⭐ Keystone (max 15° · 今日压雪) 与旁边 Mel\'s Alley (max 17° · 今日压雪)！' },
-          { mode: '兜底/进阶', text: '腿酸切 Claimjumper (绿道 · 今日压雪)；想进阶切 Assessment / Georgeanna (max 21° · 今日压雪)' },
-          { mode: '压雪绿', text: '返程沿 3.5 英里 Home Run (今日压雪) + Lower Silver Skis (今日压雪) 一路顺滑回山脚' }
+          { mode: '公交', text: '从华尔道夫坐免费 101 路公交（10 分钟）直达 Mountain Village 老城区基地' },
+          { mode: '缆车', text: '坐 Crescent Express → Bonanza Express 上到 Summit House（或从 Miners Camp 坐 Silverlode）' },
+          { mode: '蓝道', text: '从 Summit House 滑 Single Jack (今日未压雪) 直接进入 Thaynes Lift 底站' },
+          { mode: '缆车', text: '坐 ⭐ Thaynes 双人椅上顶，顺手就能无限连刷今日压雪的 ⭐ Keystone (max 16° · 🚜压雪)！' },
+          { mode: '返程', text: '刷完顺 Thaynes Canyon 滑出到 Miners Camp，可接 Silverlode 刷压雪的 Mel\'s Alley / Assessment，最后走 Home Run (压雪绿道) 滑回山脚！' }
         ]
       },
       warmup: {
-        title: '✨ Canyons 今日热身 (High Meadow → Kokopelli / Mainline)',
-        subtitle: '12/16 Snow Dancer 未开，改刷已压雪的 Kokopelli 与 Mainline！',
-        requiresExpanded: true,
+        title: '✨ Canyons 今日热身 (Kokopelli → Mainline)',
+        subtitle: 'Snow Dancer 未开，坐 Saddleback 刷压雪的 Kokopelli + High Meadow + Mainline',
         focusZone: 'canyons',
-        callout: '⚠️ 12/16 实况提醒：Snow Dancer 与 Doc\'s Run 今日均未开！Saddleback 上去请滑已压雪的 Kokopelli（汇入绿道）和 Mainline，结束坐 Red Pine Gondola 下山。',
+        callout: '⚠️ 12/16 Snow Dancer 与 Doc\'s Run 未开！从 Saddleback 顶滑压雪的 Kokopelli 到 High Meadow 顶，再接绿道或 Mainline 回 Red Pine Lodge！',
         highlightIds: ['hub-waldorf', 'lift-frostwood', 'hub-canyons-base', 'lift-red-pine', 'hub-red-pine', 'lift-high-meadow', 'trail-high-meadow', 'lift-saddleback', 'trail-kokopelli', 'trail-mainline'],
         flowSpecs: [
           { id: 'lift-frostwood', dir: 'forward' }, { id: 'lift-red-pine', dir: 'forward' },
           { id: 'lift-high-meadow', dir: 'forward' }, { id: 'trail-high-meadow', dir: 'forward' },
-          { id: 'lift-saddleback', dir: 'forward' }, { id: 'trail-kokopelli', dir: 'forward' },
-          { id: 'trail-mainline', dir: 'forward' }
+          { id: 'lift-saddleback', dir: 'forward' }, { id: 'trail-kokopelli', dir: 'forward' }
         ],
-        stepBadges: [{ n: 1, x: 1365, y: 782 }, { n: 2, x: 1232, y: 600 }, { n: 3, x: 1096, y: 398 }, { n: 4, x: 1168, y: 248 }, { n: 5, x: 1246, y: 315 }],
+        stepBadges: [{ n: 1, x: 1405, y: 800 }, { n: 2, x: 1266, y: 618 }, { n: 3, x: 1265, y: 412 }, { n: 4, x: 1296, y: 242 }],
         steps: [
-          { mode: '缆车', text: '从 Waldorf 坐 Frostwood → Red Pine Gondola 上到半山腰 Red Pine Lodge' },
-          { mode: '压雪绿', text: '在 High Meadow Park 刷 Mellow Moose / Sweet Pea (max 10° · 今日压雪) 热身' },
-          { mode: '压雪蓝', text: '坐 Saddleback Express 上山，先刷 Kokopelli (max 17° · 今日压雪) 后半段自动汇入绿道' },
-          { mode: '压雪蓝', text: '再刷 Mainline (max 16° · 今日压雪) 直回 Red Pine 缆车口高效连刷（避开未开的 Snow Dancer）' },
-          { mode: '下山', text: '今日 Doc\'s Run 未开，结束请直接回 Red Pine Lodge 坐 Red Pine Gondola 下山' }
+          { mode: '缆车', text: 'Frostwood → Red Pine Gondola 上到半山腰 Red Pine Lodge' },
+          { mode: '压雪绿', text: 'High Meadow 刷 Mellow Moose / Sweet Pea (max 10° · 🚜压雪) 热身' },
+          { mode: '压雪蓝', text: '坐 Saddleback Express 刷 Kokopelli (max 17° · 🚜压雪)，到 High Meadow 顶接绿道或 Mainline 回 Red Pine' },
+          { mode: '下山', text: '今日 Doc\'s Run 未开，结束坐 Red Pine Gondola 原路下山' }
         ]
       },
       tombstone: {
-        title: '⛷️ Tombstone 压雪双蓝 (Red Pine Road + Another World)',
-        subtitle: '12/16 全程压雪开放！先刷风景缓蓝再切高节奏宝藏蓝',
+        title: '⛷️ Tombstone & Peak 5 真实联动路线',
+        subtitle: 'Another World 回谷底 · Red Pine Road 回 Red Pine · Silver Spur 进 Peak 5 刷 Upper Crowning Glory！',
         requiresExpanded: true,
         focusZone: 'canyons',
-        callout: '🚜 今日实况：Chicane、Red Pine Road 和 Another World 三条全部开放且压雪！是 Canyons 侧今天最爽的长距离蓝道组合。',
-        highlightIds: ['hub-red-pine', 'trail-chicane', 'hub-tombstone-base', 'lift-tombstone', 'trail-red-pine-road', 'trail-another-world', 'lift-over-and-out', 'hub-canyons-base'],
+        callout: '🧭 真实连接：Tombstone 顶下来有 3 个去向——① Another World (压雪) 回 Tombstone 底；② Red Pine Road (压雪) 回 Red Pine Lodge；③ Silver Spur (未压雪) 进 Peak 5/9990 底站刷 Upper Crowning Glory (压雪)！',
+        highlightIds: ['hub-red-pine', 'trail-chicane', 'hub-tombstone-base', 'lift-tombstone', 'trail-another-world', 'trail-red-pine-road', 'trail-silver-spur', 'hub-peak5-base', 'lift-peak5', 'trail-upper-crowning', 'trail-rhapsody-south-fork', 'lift-over-and-out', 'trail-raptor-way'],
         flowSpecs: [
           { id: 'trail-chicane', dir: 'forward' }, { id: 'lift-tombstone', dir: 'forward' },
-          { id: 'trail-red-pine-road', dir: 'forward' }, { id: 'trail-another-world', dir: 'forward' },
-          { id: 'lift-over-and-out', dir: 'forward' }
+          { id: 'trail-another-world', dir: 'forward' }, { id: 'trail-silver-spur', dir: 'forward' },
+          { id: 'lift-peak5', dir: 'forward' }, { id: 'trail-upper-crowning', dir: 'forward' },
+          { id: 'trail-rhapsody-south-fork', dir: 'forward' }
         ],
-        stepBadges: [{ n: 1, x: 1092, y: 525 }, { n: 2, x: 975, y: 392 }, { n: 3, x: 1012, y: 392 }, { n: 4, x: 1058, y: 392 }, { n: 5, x: 1138, y: 668 }],
+        stepBadges: [{ n: 1, x: 1118, y: 540 }, { n: 2, x: 1044, y: 425 }, { n: 3, x: 1094, y: 455 }, { n: 4, x: 1044, y: 318 }, { n: 5, x: 960, y: 262 }],
         steps: [
-          { mode: '压雪蓝', text: '从 Red Pine Lodge 滑 Chicane (max 13° · 今日压雪) 到 Tombstone 山谷底' },
-          { mode: '缆车', text: '坐 Tombstone Express 上山脊' },
-          { mode: '压雪蓝', text: '第一趟刷超长风景缓蓝 Red Pine Road (max 14° · 今日压雪)' },
-          { mode: '压雪蓝', text: '第二趟切旁边 Another World (max 19° · 今日压雪)，人少节奏更利落！' },
-          { mode: '缆车', text: '结束在谷底坐 Over and Out 单向返程缆车回基地' }
+          { mode: '压雪蓝', text: '从 Red Pine 滑 Chicane (🚜压雪) 到 Tombstone 谷底，坐 Tombstone Express 上顶' },
+          { mode: '压雪蓝', text: '连刷平整压雪的 Another World (回谷底) 或 Red Pine Road (回 Red Pine Lodge)' },
+          { mode: '进Peak5', text: '想去 Peak 5：从 Tombstone 顶滑 Silver Spur (未压雪) 进 Peak 5 / 9990 共享底站' },
+          { mode: '压雪蓝', text: '坐 Peak 5 上顶刷白杨林宽蓝 Upper Crowning Glory (🚜压雪)，返程滑 Rhapsody → South Fork 回 Tombstone 底坐 Over and Out！' }
         ]
       },
       busTransfer: {
         title: '🚌 地面免费公交 101 路 (今日跨区必选)',
-        subtitle: '12/16 Iron Mountain 0/20 未开，坐公交 10 分钟直达老城区刷 Keystone！',
+        subtitle: '12/16 Iron Mountain 0/20 未开，10 分钟直达老城区刷 Keystone！',
         focusZone: 'all',
-        callout: '💡 今天山上 Quicksilver / Iron Mountain 未开，坐免费 101 路公交是去老城区刷 Keystone 最稳妥最快的方式！',
-        highlightIds: ['hub-waldorf', 'transfer-bus', 'hub-mv-base', 'lift-silverlode', 'trail-keystone', 'trail-home-run'],
+        callout: '💡 今天 Iron Mountain / Quicksilver 未开，免费 101 路公交是去老城区刷 Thaynes / Keystone 的唯一最快方式！',
+        highlightIds: ['hub-waldorf', 'transfer-bus', 'hub-mv-base', 'lift-crescent', 'lift-bonanza', 'hub-summit-house', 'lift-thaynes', 'trail-keystone'],
         flowSpecs: [{ id: 'transfer-bus', dir: 'reverse' }],
-        stepBadges: [{ n: 1, x: 1450, y: 795 }, { n: 2, x: 870, y: 878 }, { n: 3, x: 295, y: 762 }],
+        stepBadges: [{ n: 1, x: 1495, y: 810 }, { n: 2, x: 900, y: 895 }, { n: 3, x: 278, y: 780 }],
         steps: [
-          { mode: '摆渡', text: '先问 Waldorf 前台免费摆渡车；或坐 105 / Canyons Village Connect 到 Transit Hub' },
-          { mode: '公交', text: '在 Transit Hub 换乘免费 101 路公交（每 20 分钟一班，车上有雪板架）' },
-          { mode: '避坑', text: '⚠️ 不要坐 10X 快线，它不停 Mountain Village 雪场基地' },
-          { mode: '开滑', text: '到达 Mountain Village 基地，上 Silverlode 刷今日压雪的 Keystone！' }
+          { mode: '摆渡', text: 'Waldorf 免费摆渡车，或坐 105 / Connect 到 Transit Hub' },
+          { mode: '公交', text: '换乘免费 101 路（车上有雪板架，⚠️ 别坐 10X 快线）直达老城区基地' }
         ]
       },
       skiToMV: {
         title: '🚠 翻山：Canyons (右) → 老城区 (左)',
-        subtitle: '先坐 Timberline + Iron Mountain，再坐 Quicksilver (待开放)',
+        subtitle: 'Timberline + Iron Mtn → Chrome Alley → Quicksilver (12/16 未开)',
         focusZone: 'crossover',
-        callout: '⚡ 12/16 Iron Mountain 区域 0/20 暂未开放，本路线供开放后参考；今天请走免费 101 路公交。',
-        highlightIds: ['hub-canyons-base', 'lift-red-pine', 'hub-red-pine', 'trail-chicane', 'hub-tombstone-base', 'lift-timberline', 'hub-iron-mtn-base', 'lift-iron-mountain', 'transfer-chrome-alley', 'hub-quicksilver-east', 'transfer-quicksilver', 'hub-miners-camp', 'trail-home-run', 'hub-mv-base'],
-        flowSpecs: [{ id: 'lift-red-pine', dir: 'forward' }, { id: 'trail-chicane', dir: 'forward' }, { id: 'lift-timberline', dir: 'forward' }, { id: 'lift-iron-mountain', dir: 'forward' }, { id: 'transfer-chrome-alley', dir: 'forward' }, { id: 'transfer-quicksilver', dir: 'reverse' }, { id: 'trail-home-run', dir: 'forward' }],
-        stepBadges: [{ n: 1, x: 1232, y: 600 }, { n: 2, x: 1092, y: 525 }, { n: 3, x: 912, y: 580 }, { n: 4, x: 808, y: 405 }, { n: 5, x: 682, y: 386 }, { n: 6, x: 448, y: 622 }],
+        callout: '⚡ 12/16 Iron Mountain 0/20 未开，本路线供开放后参考；今天请走免费 101 路公交。',
+        highlightIds: ['hub-canyons-base', 'lift-red-pine', 'hub-red-pine', 'trail-chicane', 'hub-tombstone-base', 'lift-timberline', 'hub-iron-mtn-base', 'lift-iron-mountain', 'transfer-chrome-alley', 'hub-quicksilver-east', 'transfer-quicksilver', 'hub-miners-camp', 'lift-silverlode', 'hub-summit-house', 'trail-home-run-upper', 'trail-home-run', 'hub-mv-base'],
+        flowSpecs: [{ id: 'lift-red-pine', dir: 'forward' }, { id: 'trail-chicane', dir: 'forward' }, { id: 'lift-timberline', dir: 'forward' }, { id: 'lift-iron-mountain', dir: 'forward' }, { id: 'transfer-chrome-alley', dir: 'forward' }, { id: 'transfer-quicksilver', dir: 'reverse' }],
+        stepBadges: [{ n: 1, x: 1266, y: 618 }, { n: 2, x: 1118, y: 540 }, { n: 3, x: 928, y: 582 }, { n: 4, x: 814, y: 405 }, { n: 5, x: 700, y: 402 }],
         steps: [
-          { mode: '缆车', text: 'Red Pine Gondola 上到 Red Pine Lodge' },
-          { mode: '缓蓝', text: '滑 Chicane (max 13°) 到 Tombstone 谷底' },
-          { mode: '缆车', text: '坐横向接驳缆车 Timberline 到 Iron Mountain 底' },
-          { mode: '缆车', text: '坐 Iron Mountain 上山，滑 Chrome Alley (max 18°) 进站' },
-          { mode: '缆车', text: '坐 Quicksilver（右→左）跨山直达 Miners Camp' },
-          { mode: '绿/蓝', text: '刷 Keystone 或走 Home Run (max 10°) 滑回山脚' }
+          { mode: '缆车', text: 'Red Pine Gondola 上半山 → 滑 Chicane 到 Tombstone 谷底' },
+          { mode: '缆车', text: '坐横向接驳 Timberline → 换乘 Iron Mountain Express 上顶' },
+          { mode: '蓝道', text: '滑 Chrome Alley 进 Quicksilver 东站，坐缆车跨山直达 Miners Camp' }
         ]
       },
       skiToCanyons: {
         title: '🎿 翻山：老城区 (左) → Canyons (右)',
-        subtitle: '最顺方向！出 Quicksilver 直接滑进 Tombstone (待开放)',
+        subtitle: 'Miners Camp 坐 Quicksilver → 出站直滑 Tombstone (12/16 未开)',
         focusZone: 'crossover',
-        callout: '⚡ Quicksilver 西站就在 Miners Camp 门口，东站在高处——开放后下车直接沿蓝道滑进 Tombstone！（12/16 Iron Mtn 未开，今日改走 101 公交）',
-        highlightIds: ['hub-mv-base', 'lift-crescent', 'hub-miners-camp', 'transfer-quicksilver', 'hub-quicksilver-east', 'transfer-ski-to-tombstone', 'hub-tombstone-base', 'lift-over-and-out', 'hub-canyons-base'],
-        flowSpecs: [{ id: 'lift-crescent', dir: 'forward' }, { id: 'transfer-quicksilver', dir: 'forward' }, { id: 'transfer-ski-to-tombstone', dir: 'forward' }, { id: 'lift-over-and-out', dir: 'forward' }],
-        stepBadges: [{ n: 1, x: 360, y: 654 }, { n: 2, x: 682, y: 386 }, { n: 3, x: 892, y: 465 }, { n: 4, x: 1138, y: 668 }],
+        callout: '⚡ 开放后最顺方向：Miners Camp 直接坐 Quicksilver，下车直接往下滑到 Tombstone 谷底再坐 Over and Out！',
+        highlightIds: ['hub-miners-camp', 'transfer-quicksilver', 'hub-quicksilver-east', 'transfer-ski-to-tombstone', 'hub-tombstone-base', 'lift-over-and-out', 'trail-raptor-way', 'hub-red-pine'],
+        flowSpecs: [{ id: 'transfer-quicksilver', dir: 'forward' }, { id: 'transfer-ski-to-tombstone', dir: 'forward' }, { id: 'lift-over-and-out', dir: 'forward' }],
+        stepBadges: [{ n: 1, x: 700, y: 402 }, { n: 2, x: 905, y: 472 }, { n: 3, x: 1096, y: 628 }],
         steps: [
-          { mode: '缆车', text: '从老城区上到 Miners Camp' },
-          { mode: '缆车', text: '直接坐 Quicksilver Gondola（左→右，15:30 前）跨山' },
-          { mode: '蓝道', text: '下车后直接沿蓝道 (max 17°) 滑到 Tombstone 谷底' },
-          { mode: '缆车', text: '坐 Over and Out 返程缆车回 Canyons 基地' }
+          { mode: '缆车', text: '在 Miners Camp 门口直接坐 Quicksilver Gondola（左→右，15:30前）' },
+          { mode: '蓝道', text: '下车后直接滑到 Tombstone 谷底，坐 Over and Out 返程回 Canyons！' }
         ]
       }
     };
@@ -595,92 +630,54 @@
     /**
      * =========================================================================
      * REAL LIVE SNAPSHOT FROM PARK CITY MOUNTAIN (2026-12-16 19:40 MST)
-     * 99 / 349 trails open · 21 / 44 lifts open
      * =========================================================================
      */
     const LIVE_DEC16_STATUSES = {
-      // Mountain Village Lifts
       'lift-first-time': 'open', 'lift-payday': 'open', 'lift-crescent': 'open',
       'lift-bonanza': 'open', 'lift-silverlode': 'open', 'lift-motherlode': 'open',
-      'lift-mcconkeys': 'open', 'lift-king-con': 'closed', 'lift-town': 'closed',
-      // Crossover Lifts & Runs (Iron Mountain 0/20, Dreamscape 0/32)
+      'lift-thaynes': 'open', 'lift-mcconkeys': 'open', 'lift-king-con': 'closed', 'lift-town': 'closed',
       'lift-timberline': 'closed', 'lift-iron-mountain': 'closed', 'lift-dreamcatcher': 'closed',
       'transfer-quicksilver': 'closed', 'transfer-chrome-alley': 'closed',
       'transfer-ski-to-tombstone': 'closed', 'transfer-bus': 'open',
-      // Canyons Lifts
       'lift-frostwood': 'open', 'lift-red-pine': 'open', 'lift-high-meadow': 'open',
       'lift-saddleback': 'open', 'lift-tombstone': 'open', 'lift-over-and-out': 'open',
       'lift-orange-bubble': 'open', 'lift-peak5': 'open', 'lift-9990': 'open',
       'lift-sun-peak': 'closed', 'lift-super-condor': 'closed',
 
-      // Mountain Village Trails
-      'trail-first-time': 'open',
-      'trail-home-run': 'open',
-      'trail-silver-skis': 'open',
-      'trail-keystone': 'open',
-      'trail-mels-alley': 'open',
-      'trail-claimjumper': 'open',
-      'trail-assessment': 'open',
-      'trail-payday-to-bonanza': 'open',
-      'trail-parleys-park': 'open',
-      'trail-single-jack': 'open',
-      'trail-mcconkeys-bowl': 'open',
-      'trail-kings-crown': 'closed',
-      'trail-payday': 'closed',
-      'trail-king-con-run': 'closed',
-      'trail-broadway': 'closed',
-      'trail-drift': 'closed',
-      'trail-quit-n-time': 'closed',
+      'trail-first-time': 'open', 'trail-home-run-upper': 'open', 'trail-home-run': 'open',
+      'trail-silver-skis': 'open', 'trail-payday-to-bonanza': 'open',
+      'trail-keystone': 'open', 'trail-single-jack': 'open', 'trail-thaynes-canyon': 'open',
+      'trail-mels-alley': 'open', 'trail-parleys-park': 'open', 'trail-claimjumper': 'open',
+      'trail-assessment': 'open', 'trail-mid-mtn-meadows': 'open',
+      'trail-mcconkeys-bowl': 'open', 'trail-georgeanna': 'open',
+      'trail-kings-crown': 'closed', 'trail-payday': 'closed', 'trail-king-con-run': 'closed',
+      'trail-broadway': 'closed', 'trail-drift': 'closed', 'trail-quit-n-time': 'closed',
 
-      // Canyons Trails
-      'trail-high-meadow': 'open',
-      'trail-kokopelli': 'open',
-      'trail-mainline': 'open',
-      'trail-raptor-way': 'open',
-      'trail-chicane': 'open',
-      'trail-red-pine-road': 'open',
-      'trail-another-world': 'open',
-      'trail-upper-crowning': 'open',
-      'trail-silver-spur-rhapsody': 'open',
-      'trail-9990-chutes': 'open',
-      'trail-snow-dancer': 'closed',   // Confirmed NOT open on 12/16!
-      'trail-docs-run': 'closed',
-      'trail-retreat': 'closed',
-      'trail-copperhead': 'closed',
-      'trail-day-break': 'closed',
-      'trail-harmony': 'closed',
-      'trail-apex-ridge': 'closed',
-      'trail-eclipse-conn': 'closed',
-      'trail-boa': 'closed',
-      'trail-willow-draw': 'closed'
+      'trail-chicane': 'open', 'trail-red-pine-road': 'open', 'trail-another-world': 'open',
+      'trail-silver-spur': 'open', 'trail-upper-crowning': 'open',
+      'trail-9990-chutes': 'open', 'trail-rhapsody-south-fork': 'open',
+      'trail-high-meadow': 'open', 'trail-kokopelli': 'open', 'trail-mainline': 'open',
+      'trail-raptor-way': 'open', 'trail-snow-dancer': 'closed',
+      'trail-copperhead': 'closed', 'trail-day-break': 'closed', 'trail-harmony': 'closed',
+      'trail-retreat': 'closed', 'trail-docs-run': 'closed', 'trail-eclipse-conn': 'closed',
+      'trail-apex-ridge': 'closed', 'trail-boa': 'closed', 'trail-willow-draw': 'closed'
     };
 
     const LIVE_DEC16_GROOMED = {
-      'trail-first-time': true,
-      'trail-home-run': true,
-      'trail-silver-skis': true,
-      'trail-keystone': true,
-      'trail-mels-alley': true,
-      'trail-claimjumper': true,
-      'trail-assessment': true,
-      'trail-payday-to-bonanza': true,
-      'trail-parleys-park': false,
-      'trail-single-jack': false,
-      'trail-mcconkeys-bowl': false,
-      'trail-high-meadow': true,
-      'trail-kokopelli': true,
-      'trail-mainline': true,
-      'trail-raptor-way': true,
-      'trail-chicane': true,
-      'trail-red-pine-road': true,
-      'trail-another-world': true,
-      'trail-upper-crowning': true,
-      'trail-silver-spur-rhapsody': false,
-      'trail-9990-chutes': false
+      'trail-first-time': true, 'trail-home-run-upper': true, 'trail-home-run': true,
+      'trail-silver-skis': true, 'trail-payday-to-bonanza': true,
+      'trail-keystone': true, 'trail-single-jack': false, 'trail-thaynes-canyon': false,
+      'trail-mels-alley': true, 'trail-parleys-park': false, 'trail-claimjumper': true,
+      'trail-assessment': true, 'trail-mid-mtn-meadows': false,
+      'trail-mcconkeys-bowl': false, 'trail-georgeanna': true,
+      'trail-chicane': true, 'trail-red-pine-road': true, 'trail-another-world': true,
+      'trail-silver-spur': false, 'trail-upper-crowning': true,
+      'trail-9990-chutes': false, 'trail-rhapsody-south-fork': false,
+      'trail-high-meadow': true, 'trail-kokopelli': true, 'trail-mainline': true, 'trail-raptor-way': true
     };
 
     const ALL_OPEN_PRESET = Object.fromEntries(Object.keys(LIVE_DEC16_STATUSES).map(k => [k, 'open']));
-    const STORAGE_KEY = 'pc_mobile_map_statuses_2026_12_16_v5';
+    const STORAGE_KEY = 'pc_mobile_map_osm_verified_v6';
 
     const state = {
       layers: { green: true, gentleBlue: true, steeperBlue: true, black: true, lift: true, transfer: true },
@@ -689,6 +686,7 @@
       groomedOnly: false,
       activeRoute: null,
       activeTab: 'map',
+      statusViewMode: 'grouped',
       hideClosed: false,
       resortSummary: { openTrails: 99, totalTrails: 349, openLifts: 21, totalLifts: 44, updated: '12/16 19:40' },
       statuses: { ...LIVE_DEC16_STATUSES },
@@ -711,10 +709,8 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          statuses: state.statuses,
-          groomed: state.groomed,
-          resortSummary: state.resortSummary,
-          sourceLabel: state.sourceLabel
+          statuses: state.statuses, groomed: state.groomed,
+          resortSummary: state.resortSummary, sourceLabel: state.sourceLabel
         }));
       } catch (_) {}
     }
@@ -751,18 +747,15 @@
 
     function renderMap() {
       const defs = document.getElementById('svgDefs');
-      const gTrails = document.getElementById('layer-trails');
-      const gLifts = document.getElementById('layer-lifts');
-      const gTransfers = document.getElementById('layer-transfers');
-      const gJunctions = document.getElementById('layer-junctions');
-      const gHubs = document.getElementById('layer-hubs');
+      const gTrails = document.getElementById('layer-trails'), gLifts = document.getElementById('layer-lifts');
+      const gTransfers = document.getElementById('layer-transfers'), gJunctions = document.getElementById('layer-junctions'), gHubs = document.getElementById('layer-hubs');
 
       MAP_DATA.trails.forEach(t => {
         itemLookup.set(t.id, { ...t, category: 'trail' });
         const style = DIFF_COLORS[t.type];
         const g = createSvgEl('g', { class: 'map-element', 'data-id': t.id, 'data-layer': t.type, 'data-expanded': t.expanded ? 'true' : 'false' });
         g.appendChild(createSvgEl('path', { d: t.path, fill: 'none', stroke: 'transparent', 'stroke-width': 24 }));
-        g.appendChild(createSvgEl('path', { d: t.path, fill: 'none', stroke: style.stroke, 'stroke-width': t.id === 'trail-keystone' ? 6.4 : (t.expanded ? 4.2 : (t.type === 'green' ? 6.0 : 5.4)), 'stroke-linecap': 'round', 'marker-end': style.marker, class: 'main-stroke' }));
+        g.appendChild(createSvgEl('path', { d: t.path, fill: 'none', stroke: style.stroke, 'stroke-width': t.id === 'trail-keystone' ? 6.4 : (t.expanded ? 4.2 : (t.type === 'green' ? 5.8 : 5.2)), 'stroke-linecap': 'round', 'marker-end': style.marker, class: 'main-stroke' }));
         addCurvedLabel(defs, g, t.id, t.path, t.name, style.text, t.labelDy ?? -7, t.expanded ? 'path-label-expanded' : '');
         g.addEventListener('click', (e) => { e.stopPropagation(); openItemDetail(t.id); });
         gTrails.appendChild(g);
@@ -800,7 +793,7 @@
 
       JUNCTIONS.forEach(j => {
         const g = createSvgEl('g', { class: 'junction-dot', 'data-expanded': j.expanded ? 'true' : 'false', transform: `translate(${j.node.x}, ${j.node.y})`, 'pointer-events': 'none' });
-        g.appendChild(createSvgEl('circle', { r: 5.2, fill: '#FFFFFF', stroke: '#475569', 'stroke-width': 2.2 }));
+        g.appendChild(createSvgEl('circle', { r: 5, fill: '#FFFFFF', stroke: '#475569', 'stroke-width': 2.2 }));
         gJunctions.appendChild(g);
       });
 
@@ -808,14 +801,14 @@
         itemLookup.set(h.id, { ...h, category: 'hub' });
         const g = createSvgEl('g', { class: 'map-element', 'data-id': h.id, 'data-layer': 'hub', 'data-expanded': h.expanded ? 'true' : 'false', transform: `translate(${h.x}, ${h.y})` });
         const isX = h.id.includes('quicksilver') || h.id.includes('iron-mtn');
-        g.appendChild(createSvgEl('circle', { r: h.expanded ? 10 : (isX ? 11.5 : 13), fill: isX ? '#0F766E' : '#0F172A', stroke: '#FFFFFF', 'stroke-width': 3 }));
-        g.appendChild(createSvgEl('circle', { r: 4.2, fill: isX ? '#99F6E4' : '#38BDF8' }));
-        const dx = h.labelOffset?.dx ?? 0, dy = h.labelOffset?.dy ?? 28;
-        const w = Math.max(h.name.length * 7.4, h.cn.length * 7.0, 108) + 18;
+        g.appendChild(createSvgEl('circle', { r: h.expanded ? 9.5 : (isX ? 11 : 12), fill: isX ? '#0F766E' : '#0F172A', stroke: '#FFFFFF', 'stroke-width': 3 }));
+        g.appendChild(createSvgEl('circle', { r: 4, fill: isX ? '#99F6E4' : '#38BDF8' }));
+        const dx = h.labelOffset?.dx ?? 0, dy = h.labelOffset?.dy ?? 26;
+        const w = Math.max(h.name.length * 7.2, h.cn.length * 6.8, 102) + 16;
         const pillG = createSvgEl('g', { transform: `translate(${dx}, ${dy})` });
-        pillG.appendChild(createSvgEl('rect', { x: -w / 2, y: -16, width: w, height: 32, class: 'hub-pill-bg' }));
-        const t1 = createSvgEl('text', { x: 0, y: -2, 'text-anchor': 'middle', class: 'hub-pill-title' }); t1.textContent = h.name;
-        const t2 = createSvgEl('text', { x: 0, y: 11, 'text-anchor': 'middle', class: 'hub-pill-sub' }); t2.textContent = h.cn;
+        pillG.appendChild(createSvgEl('rect', { x: -w / 2, y: -15, width: w, height: 30, class: 'hub-pill-bg' }));
+        const t1 = createSvgEl('text', { x: 0, y: -1.5, 'text-anchor': 'middle', class: 'hub-pill-title' }); t1.textContent = h.name;
+        const t2 = createSvgEl('text', { x: 0, y: 10.5, 'text-anchor': 'middle', class: 'hub-pill-sub' }); t2.textContent = h.cn;
         pillG.appendChild(t1); pillG.appendChild(t2); g.appendChild(pillG);
         g.addEventListener('click', (e) => { e.stopPropagation(); openItemDetail(h.id); });
         gHubs.appendChild(g);
@@ -937,12 +930,8 @@
     document.getElementById('toggleSlopeModeBtn').addEventListener('click', () => { state.colorMode = state.colorMode === 'difficulty' ? 'slope' : 'difficulty'; applyStylesAndStatuses(); });
     document.getElementById('toggleGroomedOnlyBtn').addEventListener('click', () => { state.groomedOnly = !state.groomedOnly; applyStylesAndStatuses(); });
 
-    /**
-     * Exact bounding-box camera fitter
-     */
-    const viewport = document.getElementById('viewport');
-    const mapEl = document.getElementById('tab-map');
-    const VB_W = 1580, VB_H = 940;
+    const viewport = document.getElementById('viewport'), mapEl = document.getElementById('tab-map');
+    const VB_W = 1620, VB_H = 960;
 
     function updateTransform(smooth = false) {
       viewport.classList.toggle('viewport-smooth', smooth);
@@ -953,30 +942,26 @@
     function setZonePillActive(zoneKey) {
       document.querySelectorAll('.zone-btn').forEach(btn => {
         const active = btn.getAttribute('data-zone') === zoneKey;
-        btn.classList.toggle('bg-slate-900', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('border-slate-900', active);
+        btn.classList.toggle('bg-slate-900', active); btn.classList.toggle('text-white', active); btn.classList.toggle('border-slate-900', active);
       });
     }
 
     function focusZone(zoneKey) {
       const boxes = {
-        all:       { x: 0,   y: 0,   w: 1580, h: 940 },
-        mv:        { x: 15,  y: 15,  w: 655,  h: 905 },
-        crossover: { x: 540, y: 90,  w: 500,  h: 640 },
-        canyons:   { x: 895, y: 15,  w: 675,  h: 905 }
+        all:       { x: 0,   y: 0,   w: 1620, h: 960 },
+        mv:        { x: 15,  y: 15,  w: 685,  h: 925 },
+        crossover: { x: 560, y: 90,  w: 500,  h: 650 },
+        canyons:   { x: 920, y: 15,  w: 690,  h: 925 }
       };
       const box = boxes[zoneKey] || boxes.all;
-      const cw = mapEl.clientWidth || window.innerWidth;
-      const ch = mapEl.clientHeight || (window.innerHeight - 140);
+      const cw = mapEl.clientWidth || window.innerWidth, ch = mapEl.clientHeight || (window.innerHeight - 140);
       const scaleToScreen = Math.min(cw / VB_W, ch / VB_H);
       const visW = cw / scaleToScreen, visH = ch / scaleToScreen;
       const targetScale = Math.min(visW / box.w, visH / box.h) * 0.96;
       state.scale = Math.max(0.75, Math.min(targetScale, 3.6));
       state.tx = VB_W / 2 - (box.x + box.w / 2) * state.scale;
       state.ty = VB_H / 2 - (box.y + box.h / 2) * state.scale;
-      updateTransform(true);
-      setZonePillActive(zoneKey);
+      updateTransform(true); setZonePillActive(zoneKey);
     }
 
     document.querySelectorAll('.zone-btn').forEach(btn => btn.addEventListener('click', () => { switchMobileTab('map'); focusZone(btn.getAttribute('data-zone')); }));
@@ -997,22 +982,17 @@
 
     function activateRoute(routeKey) {
       if (state.activeRoute === routeKey) { exitRouteMode(); return; }
-      const route = GUIDED_ROUTES[routeKey];
-      state.activeRoute = routeKey;
+      const route = GUIDED_ROUTES[routeKey]; state.activeRoute = routeKey;
       if (route?.requiresExpanded) state.showExpanded = true;
       Object.keys(state.layers).forEach(k => state.layers[k] = true);
       document.querySelectorAll('.layer-btn').forEach(b => b.classList.remove('opacity-40', 'line-through'));
-
       document.querySelectorAll('.route-chip').forEach(c => {
         const active = c.getAttribute('data-route') === routeKey;
         c.classList.toggle('bg-slate-900', active); c.classList.toggle('text-white', active);
-        if (!active) { c.classList.remove('bg-slate-900', 'text-white'); }
+        if (!active) c.classList.remove('bg-slate-900', 'text-white');
       });
       document.getElementById('clearRouteBtnDesktop').classList.remove('hidden');
-
-      switchMobileTab('map');
-      applyStylesAndStatuses();
-      applyVisibility();
+      switchMobileTab('map'); applyStylesAndStatuses(); applyVisibility();
       if (route?.focusZone) focusZone(route.focusZone);
       openRouteDrawer(routeKey);
     }
@@ -1044,11 +1024,8 @@
     }
 
     document.querySelectorAll('.layer-btn').forEach(btn => btn.addEventListener('click', () => {
-      const layer = btn.getAttribute('data-layer');
-      state.layers[layer] = !state.layers[layer];
-      document.querySelectorAll(`.layer-btn[data-layer="${layer}"]`).forEach(b => {
-        b.classList.toggle('opacity-40', !state.layers[layer]); b.classList.toggle('line-through', !state.layers[layer]);
-      });
+      const layer = btn.getAttribute('data-layer'); state.layers[layer] = !state.layers[layer];
+      document.querySelectorAll(`.layer-btn[data-layer="${layer}"]`).forEach(b => { b.classList.toggle('opacity-40', !state.layers[layer]); b.classList.toggle('line-through', !state.layers[layer]); });
       applyVisibility();
     }));
     document.querySelectorAll('.toggle-closed-btn').forEach(btn => btn.addEventListener('click', () => { state.hideClosed = !state.hideClosed; applyStylesAndStatuses(); }));
@@ -1070,14 +1047,13 @@
       let pitchCard = '';
       if (item.maxPitch != null) {
         const tier = getSlopeTier(item.maxPitch), pct = degToPct(item.maxPitch), avgPct = item.avgPitch ? degToPct(item.avgPitch) : null;
-        const barW = Math.min(100, Math.round((item.maxPitch / 40) * 100));
         pitchCard = `
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
             <div class="flex items-center justify-between text-xs">
               <span class="font-bold text-slate-600">📐 坡度参考 (估算)</span>
               <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold text-white" style="background:${tier.color}">${tier.label} · Max ${item.maxPitch}° (${pct}%)</span>
             </div>
-            <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full" style="width:${barW}%; background:${tier.color}"></div></div>
+            <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full" style="width:${Math.min(100, Math.round((item.maxPitch / 40) * 100))}%; background:${tier.color}"></div></div>
             ${item.avgPitch ? `<div class="text-[11px] text-slate-500">平均坡度约 <strong>${item.avgPitch}° (${avgPct}%)</strong> · 最陡局部约 <strong>${item.maxPitch}° (${pct}%)</strong></div>` : ''}
           </div>
         `;
@@ -1097,9 +1073,9 @@
 
       drawerBody.innerHTML = `
         ${pitchCard}
-        <p class="leading-relaxed text-slate-700">${item.desc}</p>
+        <p class="leading-relaxed text-slate-700">${item.desc || ''}</p>
         ${item.focus ? `<div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5"><div class="text-xs font-bold text-sky-800 mb-0.5">🎯 练功重点</div><div class="text-xs font-semibold text-slate-800">${item.focus}</div></div>` : ''}
-        ${item.lift ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-xs font-bold text-slate-500 mb-0.5">🚠 关联缆车 / 入口</div><div class="text-xs font-semibold text-slate-800">${item.lift}</div></div>` : ''}
+        ${item.lift ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><div class="text-xs font-bold text-slate-500 mb-0.5">🚠 所属缆车 / 入口</div><div class="text-xs font-semibold text-slate-800">${item.lift}</div></div>` : ''}
         ${item.tips ? `<div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5"><div class="text-xs font-bold text-amber-800 mb-0.5">💡 实用提示</div><div class="text-xs leading-relaxed text-amber-950">${item.tips}</div></div>` : ''}
         ${liveSt ? `<div class="pt-2 border-t border-slate-100 flex items-center justify-between"><span class="text-xs text-slate-400">手动覆盖状态:</span><button id="drawerToggleBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">${liveSt === 'closed' ? '改为已开放' : '改为未开放(灰显)'}</button></div>` : ''}
       `;
@@ -1120,25 +1096,22 @@
       openDrawer();
     }
 
-    /**
-     * =========================================================================
-     * DUAL-FORMAT LIVE JSON IMPORTER
-     * Supports BOTH:
-     *   1) Simplified areas JSON ({ summary, areas: [{ area, open_count, trails: [{ name, groomed }] }] })
-     *   2) Raw Vail FR.TerrainStatusFeed JSON ({ Lifts, GroomingAreas })
-     * =========================================================================
-     */
+    // Dual-format JSON Importer (updated with Thaynes, Georgeanna, Mid-Mtn Meadows, Silver Spur, Rhapsody!)
     const TRAIL_MATCHERS = [
       [/^turtle trail$|^1\/4 load$|^first time$/i, 'trail-first-time'],
-      [/^homerun|^home run$/i, 'trail-home-run'],
+      [/^homerun \(full\)$|^home run$/i, 'trail-home-run-upper'],
+      [/^homerun \(lower\)$|^homerun$/i, 'trail-home-run'],
       [/^lower silver skis$|^treasure hollow$/i, 'trail-silver-skis'],
       [/^keystone$/i, 'trail-keystone'],
-      [/^mel'?s alley$/i, 'trail-mels-alley'],
-      [/^claimjumper$/i, 'trail-claimjumper'],
-      [/^assessment$|^georgeanna$/i, 'trail-assessment'],
-      [/^bonanza access$/i, 'trail-payday-to-bonanza'],
-      [/^parley'?s park$/i, 'trail-parleys-park'],
       [/^single jack$/i, 'trail-single-jack'],
+      [/^thaynes( canyon)?$/i, 'trail-thaynes-canyon'],
+      [/^mel'?s alley$/i, 'trail-mels-alley'],
+      [/^parley'?s park$/i, 'trail-parleys-park'],
+      [/^claimjumper$/i, 'trail-claimjumper'],
+      [/^assessment$/i, 'trail-assessment'],
+      [/^georgeanna$/i, 'trail-georgeanna'],
+      [/^mid-mountain meadows$/i, 'trail-mid-mtn-meadows'],
+      [/^bonanza access$/i, 'trail-payday-to-bonanza'],
       [/^mcconkey'?s bowl$/i, 'trail-mcconkeys-bowl'],
       [/^king'?s crown$/i, 'trail-kings-crown'],
       [/^payday$/i, 'trail-payday'],
@@ -1157,12 +1130,13 @@
       [/^red pine road$/i, 'trail-red-pine-road'],
       [/^another world$/i, 'trail-another-world'],
       [/^upper crowning glory$/i, 'trail-upper-crowning'],
-      [/^silver spur$|^rhapsody$|^south fork$|^middle crowning glory$/i, 'trail-silver-spur-rhapsody'],
+      [/^silver spur$/i, 'trail-silver-spur'],
+      [/^rhapsody$|^south fork$|^middle crowning glory$/i, 'trail-rhapsody-south-fork'],
       [/^copperhead$/i, 'trail-copperhead'],
       [/^day break$/i, 'trail-day-break'],
       [/^harmony$/i, 'trail-harmony'],
       [/^apex ridge$/i, 'trail-apex-ridge'],
-      [/^red pine chutes$|^9990/i, 'trail-9990-chutes'],
+      [/^red pine chutes?$|^9990/i, 'trail-9990-chutes'],
       [/^(echo|eclipse|flume)$/i, 'trail-eclipse-conn'],
       [/^(upper|lower)?\s*boa$/i, 'trail-boa'],
       [/^willow draw$/i, 'trail-willow-draw'],
@@ -1175,42 +1149,30 @@
       [/^orange bubble/i, 'lift-orange-bubble'], [/^super condor/i, 'lift-super-condor'], [/^timberline/i, 'lift-timberline'],
       [/^iron mountain/i, 'lift-iron-mountain'], [/^quicksilver/i, 'transfer-quicksilver'], [/^first time/i, 'lift-first-time'],
       [/^payday/i, 'lift-payday'], [/^king con/i, 'lift-king-con'], [/^silverlode/i, 'lift-silverlode'],
-      [/^town lift/i, 'lift-town'], [/^crescent/i, 'lift-crescent'], [/^bonanza/i, 'lift-bonanza'],
-      [/^motherlode/i, 'lift-motherlode'], [/^mcconkey/i, 'lift-mcconkeys'], [/^dream(scape|catcher)/i, 'lift-dreamcatcher'],
-      [/^peak 5/i, 'lift-peak5'], [/^sun peak/i, 'lift-sun-peak'], [/^9990/i, 'lift-9990']
+      [/^thaynes/i, 'lift-thaynes'], [/^town lift/i, 'lift-town'], [/^crescent/i, 'lift-crescent'],
+      [/^bonanza/i, 'lift-bonanza'], [/^motherlode/i, 'lift-motherlode'], [/^mcconkey/i, 'lift-mcconkeys'],
+      [/^dream(scape|catcher)/i, 'lift-dreamcatcher'], [/^peak 5/i, 'lift-peak5'], [/^sun peak/i, 'lift-sun-peak'], [/^9990/i, 'lift-9990']
     ];
 
     function importLiveJson(raw) {
-      const feed = JSON.parse(raw);
-      let matched = 0;
-
-      // Format A: Clean summary JSON { summary, areas: [{ area, open_count, trails }] }
+      const feed = JSON.parse(raw); let matched = 0;
       if (Array.isArray(feed.areas)) {
-        // Default all trails to closed first, then mark present open trails as open!
         MAP_DATA.trails.forEach(t => { state.statuses[t.id] = 'closed'; state.groomed[t.id] = false; });
         state.statuses['transfer-chrome-alley'] = 'closed';
-
         const areaOpen = {};
         feed.areas.forEach(a => {
           areaOpen[String(a.area || '').toLowerCase()] = Number(a.open_count || 0);
           (a.trails || []).forEach(tr => {
             const name = String(tr.name || '');
-            TRAIL_MATCHERS.forEach(([re, id]) => {
-              if (re.test(name)) {
-                state.statuses[id] = 'open';
-                if (tr.groomed) state.groomed[id] = true;
-                matched++;
-              }
-            });
+            TRAIL_MATCHERS.forEach(([re, id]) => { if (re.test(name)) { state.statuses[id] = 'open'; if (tr.groomed) state.groomed[id] = true; matched++; } });
           });
         });
-
-        // Infer lift status from area open_count
         const areaHas = (kw) => Object.entries(areaOpen).some(([k, v]) => k.includes(kw) && v > 0);
         state.statuses['lift-bonanza'] = areaHas('bonanza') ? 'open' : 'closed';
         state.statuses['lift-mcconkeys'] = areaHas('mcconkey') ? 'open' : 'closed';
         state.statuses['lift-silverlode'] = areaHas('silverlode') ? 'open' : 'closed';
         state.statuses['lift-motherlode'] = areaHas('motherlode') ? 'open' : 'closed';
+        state.statuses['lift-thaynes'] = areaHas('thaynes') ? 'open' : 'closed';
         state.statuses['lift-payday'] = areaHas('payday') ? 'open' : 'closed';
         state.statuses['lift-crescent'] = areaHas('crescent') ? 'open' : 'closed';
         state.statuses['lift-first-time'] = areaHas('payday') ? 'open' : 'closed';
@@ -1231,7 +1193,6 @@
         state.statuses['lift-9990'] = areaHas('9990') ? 'open' : 'closed';
         state.statuses['lift-sun-peak'] = state.statuses['trail-apex-ridge'];
         state.statuses['transfer-bus'] = 'open';
-
         if (feed.summary) {
           state.resortSummary = {
             openTrails: feed.summary.open_trails ?? state.resortSummary.openTrails,
@@ -1244,57 +1205,49 @@
         state.sourceLabel = `${state.resortSummary.updated} 官网实况`;
         return matched;
       }
-
-      // Format B: Raw Vail FR.TerrainStatusFeed JSON
-      (feed.Lifts || []).forEach(l => {
-        const isOpen = String(l.Status || '').toLowerCase() === 'open';
-        LIFT_MATCHERS.forEach(([re, id]) => { if (re.test(l.Name || '')) { state.statuses[id] = isOpen ? 'open' : 'closed'; matched++; } });
-      });
-      (feed.GroomingAreas || []).forEach(a => (a.Trails || []).forEach(tr => {
-        const isOpen = !!tr.IsOpen;
-        TRAIL_MATCHERS.forEach(([re, id]) => {
-          if (re.test(tr.Name || '')) {
-            state.statuses[id] = isOpen ? 'open' : 'closed';
-            if (typeof tr.IsGroomed === 'boolean') state.groomed[id] = tr.IsGroomed;
-            matched++;
-          }
-        });
-      }));
+      (feed.Lifts || []).forEach(l => { const isOpen = String(l.Status || '').toLowerCase() === 'open'; LIFT_MATCHERS.forEach(([re, id]) => { if (re.test(l.Name || '')) { state.statuses[id] = isOpen ? 'open' : 'closed'; matched++; } }); });
+      (feed.GroomingAreas || []).forEach(a => (a.Trails || []).forEach(tr => { const isOpen = !!tr.IsOpen; TRAIL_MATCHERS.forEach(([re, id]) => { if (re.test(tr.Name || '')) { state.statuses[id] = isOpen ? 'open' : 'closed'; if (typeof tr.IsGroomed === 'boolean') state.groomed[id] = tr.IsGroomed; matched++; } }); }));
       if (!matched) throw new Error('未识别的 Park City JSON 格式');
       state.statuses['transfer-ski-to-tombstone'] = state.statuses['transfer-quicksilver'];
       state.sourceLabel = `官网 JSON (${matched}项)`;
       return matched;
     }
 
+    /**
+     * =========================================================================
+     * LIFT-GROUPED STATUS VIEW (100% OSM-VERIFIED LIFT-TO-TRAIL OWNERSHIP!)
+     * =========================================================================
+     */
     const STATUS_GROUPS = [
+      {
+        region: 'Mountain Village 侧（Park City 老城区）',
+        pods: [
+          { liftId: 'lift-thaynes', trailIds: ['trail-keystone', 'trail-single-jack', 'trail-thaynes-canyon'] },
+          { liftId: 'lift-silverlode', trailIds: ['trail-mels-alley', 'trail-claimjumper', 'trail-assessment', 'trail-parleys-park'] },
+          { liftId: 'lift-motherlode', trailIds: [] },
+          { liftId: 'lift-bonanza', trailIds: ['trail-home-run-upper', 'trail-home-run', 'trail-silver-skis', 'trail-mid-mtn-meadows'] },
+          { liftId: 'lift-mcconkeys', trailIds: ['trail-georgeanna', 'trail-mcconkeys-bowl'] },
+          { liftId: 'lift-crescent', trailIds: [] },
+          { liftId: 'lift-payday', trailIds: ['trail-payday-to-bonanza', 'trail-kings-crown', 'trail-payday'] },
+          { liftId: 'lift-first-time', trailIds: ['trail-first-time'] },
+          { liftId: 'lift-king-con', trailIds: ['trail-king-con-run', 'trail-broadway', 'trail-drift'] },
+          { liftId: 'lift-town', trailIds: ['trail-quit-n-time'] }
+        ]
+      },
       {
         region: 'Canyons Village 侧（住处直达）',
         pods: [
           { liftId: 'lift-frostwood', trailIds: [] },
-          { liftId: 'lift-red-pine', trailIds: ['trail-chicane', 'trail-raptor-way'] },
+          { liftId: 'lift-red-pine', trailIds: ['trail-chicane'] },
           { liftId: 'lift-high-meadow', trailIds: ['trail-high-meadow'] },
-          { liftId: 'lift-saddleback', trailIds: ['trail-kokopelli', 'trail-mainline', 'trail-snow-dancer'] },
-          { liftId: 'lift-tombstone', trailIds: ['trail-red-pine-road', 'trail-another-world', 'trail-silver-spur-rhapsody', 'trail-copperhead'] },
-          { liftId: 'lift-over-and-out', trailIds: [] },
-          { liftId: 'lift-peak5', trailIds: ['trail-upper-crowning', 'trail-harmony'] },
+          { liftId: 'lift-saddleback', trailIds: ['trail-kokopelli', 'trail-snow-dancer'] },
+          { liftId: 'lift-orange-bubble', trailIds: ['trail-mainline', 'trail-eclipse-conn'] },
+          { liftId: 'lift-tombstone', trailIds: ['trail-red-pine-road', 'trail-another-world', 'trail-silver-spur'] },
+          { liftId: 'lift-peak5', trailIds: ['trail-upper-crowning', 'trail-rhapsody-south-fork'] },
           { liftId: 'lift-9990', trailIds: ['trail-9990-chutes'] },
-          { liftId: 'lift-orange-bubble', trailIds: ['trail-docs-run', 'trail-retreat', 'trail-eclipse-conn'] },
-          { liftId: 'lift-sun-peak', trailIds: ['trail-apex-ridge'] },
+          { liftId: 'lift-over-and-out', trailIds: ['trail-raptor-way', 'trail-retreat'] },
+          { liftId: 'lift-sun-peak', trailIds: ['trail-docs-run', 'trail-apex-ridge'] },
           { liftId: 'lift-super-condor', trailIds: ['trail-boa', 'trail-willow-draw'] }
-        ]
-      },
-      {
-        region: 'Mountain Village 侧（Park City 老城区）',
-        pods: [
-          { liftId: 'lift-silverlode', trailIds: ['trail-keystone', 'trail-mels-alley', 'trail-claimjumper', 'trail-assessment', 'trail-home-run', 'trail-silver-skis'] },
-          { liftId: 'lift-first-time', trailIds: ['trail-first-time'] },
-          { liftId: 'lift-payday', trailIds: ['trail-payday-to-bonanza', 'trail-kings-crown', 'trail-payday'] },
-          { liftId: 'lift-crescent', trailIds: [] },
-          { liftId: 'lift-bonanza', trailIds: ['trail-parleys-park'] },
-          { liftId: 'lift-mcconkeys', trailIds: ['trail-mcconkeys-bowl'] },
-          { liftId: 'lift-motherlode', trailIds: ['trail-single-jack'] },
-          { liftId: 'lift-king-con', trailIds: ['trail-king-con-run', 'trail-broadway', 'trail-drift'] },
-          { liftId: 'lift-town', trailIds: ['trail-quit-n-time'] }
         ]
       },
       {
@@ -1303,13 +1256,11 @@
           { liftId: 'transfer-bus', trailIds: [] },
           { liftId: 'transfer-quicksilver', trailIds: ['transfer-ski-to-tombstone'] },
           { liftId: 'lift-timberline', trailIds: [] },
-          { liftId: 'lift-iron-mountain', trailIds: ['transfer-chrome-alley'] },
-          { liftId: 'lift-dreamcatcher', trailIds: ['trail-day-break'] }
+          { liftId: 'lift-iron-mountain', trailIds: ['transfer-chrome-alley', 'trail-copperhead'] },
+          { liftId: 'lift-dreamcatcher', trailIds: ['trail-day-break', 'trail-harmony'] }
         ]
       }
     ];
-
-    state.statusViewMode = 'grouped'; // 'grouped' | 'lifts' | 'trails' | 'groomed'
 
     function trailDiffDot(type) {
       if (type === 'green') return '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block shrink-0"></span>';
@@ -1320,13 +1271,10 @@
     }
 
     function renderTrailRow(id) {
-      const item = itemLookup.get(id);
-      if (!item) return '';
+      const item = itemLookup.get(id); if (!item) return '';
       const isClosed = (state.statuses[id] || 'open') === 'closed';
       const isGroomed = !isClosed && !!state.groomed[id];
-      const badgeCls = isClosed
-        ? 'bg-rose-100 text-rose-700'
-        : (isGroomed ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800');
+      const badgeCls = isClosed ? 'bg-rose-100 text-rose-700' : (isGroomed ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800');
       const badgeTxt = isClosed ? '未开放' : (isGroomed ? '🚜 压雪开放' : '开放·未压雪');
       return `
         <button data-toggle-id="${id}" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-left text-xs transition-colors ${isClosed ? 'bg-slate-50 border-slate-200/80 text-slate-400' : 'bg-white border-slate-200 text-slate-800 hover:border-sky-300'}">
@@ -1340,13 +1288,12 @@
       `;
     }
 
-    function renderLiftHeaderBtn(id, compact = false) {
-      const item = itemLookup.get(id);
-      if (!item) return '';
+    function renderLiftHeaderBtn(id) {
+      const item = itemLookup.get(id); if (!item) return '';
       const isClosed = (state.statuses[id] || 'open') === 'closed';
       const icon = item.mode === 'bus' ? '🚌' : (item.isGondola || item.mode === 'gondola' ? '🚠' : '🎿');
       return `
-        <button data-toggle-id="${id}" class="w-full flex items-center justify-between gap-2 ${compact ? 'px-3 py-2 rounded-xl border' : 'px-3 py-2.5 rounded-xl border'} text-left text-xs transition-colors ${isClosed ? 'bg-slate-100 border-slate-200 text-slate-500' : 'bg-slate-900 border-slate-900 text-white'}">
+        <button data-toggle-id="${id}" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-left text-xs transition-colors ${isClosed ? 'bg-slate-100 border-slate-200 text-slate-500' : 'bg-slate-900 border-slate-900 text-white'}">
           <span class="flex items-center gap-2 min-w-0">
             <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold shrink-0 ${isClosed ? 'bg-slate-200 text-slate-600' : 'bg-white/15 text-sky-200'}">${item.mode === 'bus' ? '公交' : '缆车'}</span>
             <span class="truncate font-extrabold">${icon} ${item.name}</span>
@@ -1370,9 +1317,7 @@
       if (mode === 'grouped') {
         listHtml = STATUS_GROUPS.map(group => `
           <div class="space-y-2">
-            <div class="text-xs font-extrabold text-slate-900 px-1 pt-1 flex items-center justify-between">
-              <span>${group.region}</span>
-            </div>
+            <div class="text-xs font-extrabold text-slate-900 px-1 pt-1">${group.region}</div>
             <div class="space-y-2.5">
               ${group.pods.map(pod => {
                 const liftOpen = (state.statuses[pod.liftId] || 'open') !== 'closed';
@@ -1388,40 +1333,22 @@
         listHtml = STATUS_GROUPS.map(group => `
           <div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
             <div class="text-xs font-extrabold text-slate-900">${group.region}</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-              ${group.pods.map(pod => renderLiftHeaderBtn(pod.liftId, true)).join('')}
-            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${group.pods.map(pod => renderLiftHeaderBtn(pod.liftId)).join('')}</div>
           </div>
         `).join('');
       } else if (mode === 'trails') {
         listHtml = STATUS_GROUPS.map(group => {
           const ids = group.pods.flatMap(p => p.trailIds);
-          if (!ids.length) return '';
-          return `
-            <div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
-              <div class="text-xs font-extrabold text-slate-900">${group.region}</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${ids.map(renderTrailRow).join('')}</div>
-            </div>
-          `;
+          return ids.length ? `<div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2"><div class="text-xs font-extrabold text-slate-900">${group.region}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${ids.map(renderTrailRow).join('')}</div></div>` : '';
         }).join('');
       } else {
-        // groomed only
         listHtml = STATUS_GROUPS.map(group => {
           const ids = group.pods.flatMap(p => p.trailIds).filter(id => (state.statuses[id] || 'open') !== 'closed' && state.groomed[id]);
-          if (!ids.length) return '';
-          return `
-            <div class="bg-white rounded-2xl p-3 border border-emerald-200 space-y-2">
-              <div class="text-xs font-extrabold text-emerald-900">🚜 ${group.region} · 今日压雪 (${ids.length}条)</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${ids.map(renderTrailRow).join('')}</div>
-            </div>
-          `;
+          return ids.length ? `<div class="bg-white rounded-2xl p-3 border border-emerald-200 space-y-2"><div class="text-xs font-extrabold text-emerald-900">🚜 ${group.region} · 今日压雪 (${ids.length}条)</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${ids.map(renderTrailRow).join('')}</div></div>` : '';
         }).join('');
       }
 
-      const tabCls = (k) => mode === k
-        ? 'bg-slate-900 text-white border-slate-900'
-        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
-
+      const tabCls = (k) => mode === k ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
       el.innerHTML = `
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
           <div class="flex flex-wrap items-center gap-2">
@@ -1434,7 +1361,6 @@
               <span class="text-xs font-bold text-amber-900">📋 粘贴官网 JSON 一键同步</span>
               <a href="https://www.parkcitymountain.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx" target="_blank" rel="noopener noreferrer" class="text-xs text-sky-700 hover:underline font-bold">打开官网状态页 ↗</a>
             </div>
-            <p class="text-[11px] text-amber-900/80 leading-relaxed">支持 <strong>areas 摘要 JSON</strong> 或官网原版 <code class="bg-white px-1 py-0.5 rounded border border-amber-200 select-all">FR.TerrainStatusFeed</code> JSON：</p>
             <div class="flex gap-2">
               <input data-json-input type="text" placeholder="粘贴 Park City JSON..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-xs select-text" />
               <button data-json-import class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold shrink-0">同步</button>
@@ -1443,7 +1369,6 @@
           </div>
         </div>
 
-        <!-- View Mode Tabs: Grouped by Lift / Lifts Only / Trails Only / Groomed Only -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
           <button data-smode="grouped" class="px-3 py-1.5 rounded-xl border text-xs font-bold shrink-0 ${tabCls('grouped')}">🏔️ 按缆车分组</button>
           <button data-smode="lifts" class="px-3 py-1.5 rounded-xl border text-xs font-bold shrink-0 ${tabCls('lifts')}">🚠 只看缆车 (${openLiftsCount}/${allLifts.length})</button>
@@ -1454,37 +1379,27 @@
         <div class="space-y-3">${listHtml}</div>
       `;
 
-      el.querySelectorAll('[data-smode]').forEach(btn => btn.addEventListener('click', () => {
-        state.statusViewMode = btn.getAttribute('data-smode');
-        renderStatusManager(containerId);
-      }));
+      el.querySelectorAll('[data-smode]').forEach(btn => btn.addEventListener('click', () => { state.statusViewMode = btn.getAttribute('data-smode'); renderStatusManager(containerId); }));
       el.querySelector('[data-preset="dec16"]').addEventListener('click', () => {
-        state.statuses = { ...LIVE_DEC16_STATUSES };
-        state.groomed = { ...LIVE_DEC16_GROOMED };
+        state.statuses = { ...LIVE_DEC16_STATUSES }; state.groomed = { ...LIVE_DEC16_GROOMED };
         state.resortSummary = { openTrails: 99, totalTrails: 349, openLifts: 21, totalLifts: 44, updated: '12/16 19:40' };
-        state.sourceLabel = '12/16 官网实况';
-        saveState(); applyStylesAndStatuses(); renderStatusManager(containerId);
+        state.sourceLabel = '12/16 官网实况'; saveState(); applyStylesAndStatuses(); renderStatusManager(containerId);
       });
       el.querySelector('[data-preset="all"]').addEventListener('click', () => {
-        state.statuses = { ...ALL_OPEN_PRESET }; state.sourceLabel = '全山开放';
-        saveState(); applyStylesAndStatuses(); renderStatusManager(containerId);
+        state.statuses = { ...ALL_OPEN_PRESET }; state.sourceLabel = '全山开放'; saveState(); applyStylesAndStatuses(); renderStatusManager(containerId);
       });
       el.querySelectorAll('[data-toggle-id]').forEach(btn => btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-toggle-id');
         state.statuses[id] = state.statuses[id] === 'closed' ? 'open' : 'closed';
-        state.sourceLabel = '自定义';
-        saveState(); applyStylesAndStatuses(); renderStatusManager(containerId);
+        state.sourceLabel = '自定义'; saveState(); applyStylesAndStatuses(); renderStatusManager(containerId);
       }));
       el.querySelector('[data-json-import]').addEventListener('click', () => {
         const raw = el.querySelector('[data-json-input]').value.trim();
         const fb = el.querySelector('[data-json-fb]'); fb.classList.remove('hidden', 'text-rose-700', 'text-emerald-700');
         try {
-          const matched = importLiveJson(raw);
-          saveState(); applyStylesAndStatuses(); renderStatusManager(containerId);
+          const matched = importLiveJson(raw); saveState(); applyStylesAndStatuses(); renderStatusManager(containerId);
           fb.textContent = `✅ 成功同步 ${matched} 条开放与压雪状态！`; fb.classList.add('text-emerald-700');
-        } catch (err) {
-          fb.textContent = `❌ 解析失败：${err.message}`; fb.classList.add('text-rose-700');
-        }
+        } catch (err) { fb.textContent = `❌ 解析失败：${err.message}`; fb.classList.add('text-rose-700'); }
       });
     }
 
@@ -1493,54 +1408,30 @@
     document.getElementById('closeStatusModalBtn').addEventListener('click', () => statusModal.classList.add('hidden'));
     statusModal.addEventListener('click', (e) => { if (e.target === statusModal) statusModal.classList.add('hidden'); });
 
-    // Pan, Pinch-Zoom & Double-Tap Zoom
     function zoomBy(factor, cx = VB_W / 2, cy = VB_H / 2) {
       const next = Math.min(Math.max(state.scale * factor, 0.7), 4.0);
-      const ratio = next / state.scale;
-      state.tx = cx - (cx - state.tx) * ratio;
-      state.ty = cy - (cy - state.ty) * ratio;
-      state.scale = next;
-      updateTransform(false);
+      const ratio = next / state.scale; state.tx = cx - (cx - state.tx) * ratio; state.ty = cy - (cy - state.ty) * ratio; state.scale = next; updateTransform(false);
     }
     document.getElementById('zoomInBtn').addEventListener('click', () => zoomBy(1.28));
     document.getElementById('zoomOutBtn').addEventListener('click', () => zoomBy(0.78));
     document.getElementById('resetViewBtn').addEventListener('click', () => focusZone('all'));
 
     let isDragging = false, lastX = 0, lastY = 0, touchDist = 0, lastTap = 0;
-    function getSvgUnitsPerPx() {
-      const cw = mapEl.clientWidth || window.innerWidth, ch = mapEl.clientHeight || window.innerHeight;
-      return 1 / Math.min(cw / VB_W, ch / VB_H);
-    }
+    function getSvgUnitsPerPx() { return 1 / Math.min((mapEl.clientWidth || window.innerWidth) / VB_W, (mapEl.clientHeight || window.innerHeight) / VB_H); }
 
     mapEl.addEventListener('mousedown', (e) => { if (e.target.closest('aside') || e.target.closest('button')) return; isDragging = true; lastX = e.clientX; lastY = e.clientY; });
-    window.addEventListener('mousemove', (e) => {
-      if (!isDragging) return;
-      const u = getSvgUnitsPerPx();
-      state.tx += (e.clientX - lastX) * u; state.ty += (e.clientY - lastY) * u;
-      lastX = e.clientX; lastY = e.clientY; setZonePillActive(null); updateTransform(false);
-    });
+    window.addEventListener('mousemove', (e) => { if (!isDragging) return; const u = getSvgUnitsPerPx(); state.tx += (e.clientX - lastX) * u; state.ty += (e.clientY - lastY) * u; lastX = e.clientX; lastY = e.clientY; setZonePillActive(null); updateTransform(false); });
     window.addEventListener('mouseup', () => { isDragging = false; });
     mapEl.addEventListener('wheel', (e) => { e.preventDefault(); setZonePillActive(null); zoomBy(e.deltaY < 0 ? 1.12 : 0.89); }, { passive: false });
 
     mapEl.addEventListener('touchstart', (e) => {
       if (e.target.closest('aside') || e.target.closest('button')) return;
-      if (e.touches.length === 1) {
-        const now = Date.now(); if (now - lastTap < 280) zoomBy(1.45); lastTap = now;
-        isDragging = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
-      } else if (e.touches.length === 2) {
-        isDragging = false; touchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-      }
+      if (e.touches.length === 1) { const now = Date.now(); if (now - lastTap < 280) zoomBy(1.45); lastTap = now; isDragging = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; }
+      else if (e.touches.length === 2) { isDragging = false; touchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
     }, { passive: true });
     mapEl.addEventListener('touchmove', (e) => {
-      if (e.touches.length === 1 && isDragging) {
-        const u = getSvgUnitsPerPx();
-        state.tx += (e.touches[0].clientX - lastX) * u; state.ty += (e.touches[0].clientY - lastY) * u;
-        lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; setZonePillActive(null); updateTransform(false);
-      } else if (e.touches.length === 2) {
-        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-        if (touchDist > 0) { setZonePillActive(null); zoomBy(d / touchDist); }
-        touchDist = d;
-      }
+      if (e.touches.length === 1 && isDragging) { const u = getSvgUnitsPerPx(); state.tx += (e.touches[0].clientX - lastX) * u; state.ty += (e.touches[0].clientY - lastY) * u; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; setZonePillActive(null); updateTransform(false); }
+      else if (e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (touchDist > 0) { setZonePillActive(null); zoomBy(d / touchDist); } touchDist = d; }
     }, { passive: true });
     mapEl.addEventListener('touchend', () => { isDragging = false; touchDist = 0; });
 
